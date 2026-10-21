@@ -1,0 +1,31 @@
+/* Block 5: active search feedback and accessible clear control. */
+.bz-topbar-search.is-searching {
+  border-color: rgba(239, 16, 62, 0.48);
+}
+
+.bz-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #b8b4bc;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.bz-search-clear:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.bz-library-search-status {
+  margin: 0 0 10px;
+  color: #b9b5bd;
+  font-size: 12px;
+  letter-spacing: 0.015em;
+}

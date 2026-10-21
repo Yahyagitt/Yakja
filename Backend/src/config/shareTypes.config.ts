@@ -1,0 +1,1 @@
+export const shareTypes = ["brain", "content"] as const

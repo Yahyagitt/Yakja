@@ -1,0 +1,1363 @@
+.bz-app-shell .bz-reminders-workspace {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* A due-count badge on the persistent sidebar, matching the reference. */
+.bz-sidebar-nav .bz-nav-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 25px;
+    height: 25px;
+    margin-left: auto;
+    padding: 0 6px;
+    border: 1px solid rgba(255, 28, 70, 0.72);
+    border-radius: 999px;
+    background: #e20a3a;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 980px) {
+    .bz-sidebar-nav .bz-nav-count {
+        display: none;
+    }
+}
+
+.yk-reminders-page {
+    --yr-bg: #08090a;
+    --yr-panel: #0c0d0f;
+    --yr-panel-raised: #111214;
+    --yr-line: #292a2f;
+    --yr-text: #f1eeeb;
+    --yr-muted: #a5a5ac;
+    --yr-subtle: #777982;
+    --yr-red: #d20a31;
+    --yr-red-bright: #f12649;
+    min-height: 100%;
+    width: 100%;
+    color: var(--yr-text);
+    background: var(--yr-bg);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.yk-reminders-page button,
+.yk-reminder-modal button,
+.yk-reminder-confirm-modal button,
+.yk-reminder-modal input,
+.yk-reminder-modal textarea,
+.yk-reminder-modal select {
+    font: inherit;
+}
+
+.yk-reminders-page button:focus-visible,
+.yk-reminder-modal button:focus-visible,
+.yk-reminder-confirm-modal button:focus-visible,
+.yk-reminder-modal input:focus-visible,
+.yk-reminder-modal textarea:focus-visible,
+.yk-reminder-modal select:focus-visible {
+    outline: 2px solid #ff3a59;
+    outline-offset: 3px;
+}
+
+/* Hero: reuse Yakja's current cinematic artwork instead of adding an asset. */
+.yk-reminders-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 222px;
+    padding: 24px 32px 26px 40px;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(235, 230, 228, 0.08);
+    background-color: #08090a;
+    background-image:
+        linear-gradient(90deg, rgba(5, 5, 6, 0.96) 0%, rgba(5, 5, 6, 0.88) 23%, rgba(5, 5, 6, 0.34) 54%, rgba(5, 5, 6, 0.04) 82%, rgba(5, 5, 6, 0.18) 100%),
+        linear-gradient(0deg, rgba(8, 9, 10, 0.33), transparent 55%, rgba(8, 9, 10, 0.1)),
+        url('/assets/brainzen/OURBRAINZENHEROSECTION.png');
+    background-position: center, center, center 54%;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+.yk-reminders-hero-copy {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+
+.yk-reminders-kicker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 12px;
+    color: #f0edef;
+    font-size: 12px;
+    font-weight: 550;
+    letter-spacing: 0.035em;
+}
+
+.yk-reminders-kicker>span {
+    display: block;
+    width: 36px;
+    height: 3px;
+    flex: 0 0 auto;
+    background: var(--yr-red-bright);
+}
+
+.yk-reminders-hero h1 {
+    margin: 0;
+    color: #f4f0ee;
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    font-size: clamp(32px, 3.1vw, 43px);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+}
+
+.yk-reminders-hero-copy>p:last-child {
+    margin: 8px 0 0;
+    color: #b8b7c0;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.yk-reminders-new-button,
+.yk-reminders-empty-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 20px;
+    border: 1px solid #ed123e;
+    border-radius: 9px;
+    background: linear-gradient(110deg, #e20a35, #c9002c);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 550;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(177, 0, 39, 0.12);
+    transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.yk-reminders-new-button {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+    min-width: 205px;
+    margin-top: 0;
+    /* A dark, high-contrast CTA remains visible over the hero's red flare. */
+    color: #f8f6f6;
+    background: linear-gradient(135deg, #111216 0%, #202126 100%);
+    border-color: rgba(255, 255, 255, 0.84);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44), 0 0 0 1px rgba(8, 9, 10, 0.45);
+}
+
+.yk-reminders-new-button>span {
+    color: #ff3658;
+}
+
+.yk-reminders-new-button>span,
+.yk-reminders-empty-button>span {
+    font-size: 25px;
+    font-weight: 350;
+    line-height: 0.8;
+}
+
+.yk-reminders-new-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: #ff3658;
+    background: linear-gradient(135deg, #202126 0%, #292a30 100%);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 54, 88, 0.32);
+}
+
+.yk-reminders-empty-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: #ff3a59;
+    background: linear-gradient(110deg, #f11240, #d50031);
+}
+
+.yk-reminders-body {
+    display: grid;
+    gap: 20px;
+    width: min(100%, 1640px);
+    margin: 0 auto;
+    padding: 16px 32px 42px;
+}
+
+/* Optional browser notifications banner */
+.yk-reminders-notification-banner {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 13px;
+    min-height: 60px;
+    padding: 9px 14px 9px 17px;
+    border: 1px solid #303137;
+    border-radius: 10px;
+    background: rgba(12, 13, 15, 0.96);
+}
+
+.yk-reminders-notification-icon {
+    display: grid;
+    place-items: center;
+    color: #aeb0ba;
+}
+
+.yk-reminders-notification-copy {
+    min-width: 0;
+}
+
+.yk-reminders-notification-copy strong {
+    display: block;
+    color: #e9e6e8;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.yk-reminders-notification-copy p {
+    margin: 2px 0 0;
+    color: #9698a2;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.yk-reminders-notification-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 205px;
+    min-height: 39px;
+    padding: 0 14px;
+    border: 1px solid #3a3b42;
+    border-radius: 8px;
+    background: #0b0c0e;
+    color: #ece9ec;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 150ms ease, background 150ms ease;
+}
+
+.yk-reminders-notification-button:hover:not(:disabled) {
+    border-color: #777982;
+    background: #141518;
+}
+
+.yk-reminders-notification-button:disabled {
+    color: #8e9098;
+    cursor: default;
+    opacity: 0.88;
+}
+
+.yk-reminders-feedback,
+.yk-reminders-load-error {
+    margin: 0;
+    border: 1px solid #2e5f4c;
+    border-radius: 9px;
+    padding: 11px 14px;
+    background: rgba(9, 45, 32, 0.3);
+    color: #a9e8ca;
+    font-size: 13px;
+}
+
+.yk-reminders-load-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-color: rgba(241, 38, 73, 0.42);
+    background: rgba(105, 12, 31, 0.16);
+    color: #f0b1bc;
+}
+
+.yk-reminders-load-error button {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    border: 1px solid rgba(241, 38, 73, 0.55);
+    border-radius: 7px;
+    background: rgba(210, 10, 49, 0.12);
+    color: #ff7f94;
+    cursor: pointer;
+}
+
+/* Missed and upcoming group labels */
+.yk-reminders-groups {
+    display: grid;
+    gap: 26px;
+    min-width: 0;
+}
+
+.yk-reminders-group {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.yk-reminders-group-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 20px;
+    min-height: 20px;
+    padding: 0 2px;
+}
+
+.yk-reminders-group-heading h2 {
+    margin: 0;
+    color: #f12649;
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+}
+
+.yk-reminders-group-heading p {
+    margin: 0;
+    color: #9b9da6;
+    font-size: 12px;
+}
+
+.yk-reminders-group.is-upcoming-group .yk-reminders-group-heading h2 {
+    color: #e4e1e5;
+}
+
+.yk-reminders-list {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* A row preserves the same card/action hierarchy as BrainZen content rows. */
+.yk-reminder-card {
+    display: grid;
+    grid-template-columns: 55px minmax(180px, 1fr) minmax(175px, 220px) minmax(310px, 1.15fr);
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+    padding: 15px 13px 15px 17px;
+    border: 1px solid #2e3036;
+    border-radius: 12px;
+    background: linear-gradient(110deg, #0d0e10, #0a0b0d 82%);
+    transition: border-color 150ms ease, background 150ms ease;
+}
+
+.yk-reminder-card:hover {
+    border-color: #3e4048;
+    background: linear-gradient(110deg, #101113, #0b0c0e 82%);
+}
+
+.yk-reminder-card-icon {
+    display: grid;
+    place-items: center;
+    width: 55px;
+    height: 55px;
+    border: 1px solid #35373e;
+    border-radius: 11px;
+    background: #0d0e10;
+    color: #a9abb4;
+}
+
+.yk-reminder-card.is-missed .yk-reminder-card-icon {
+    color: #f12649;
+}
+
+.yk-reminder-card-main {
+    min-width: 0;
+}
+
+.yk-reminder-card-main h3 {
+    margin: 0;
+    color: #f2eef0;
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    font-size: clamp(17px, 1.45vw, 22px);
+    font-weight: 400;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.yk-reminder-card-note {
+    margin: 4px 0 0;
+    color: #a3a4ad;
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.yk-reminder-card-link,
+.yk-reminder-card-standalone {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 5px 0 0;
+    color: #c77f8d;
+    font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.yk-reminder-card-link svg {
+    flex: 0 0 auto;
+}
+
+.yk-reminder-card-standalone {
+    color: #767982;
+}
+
+.yk-reminder-card-time {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.yk-reminder-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 82px;
+    min-height: 26px;
+    padding: 2px 11px;
+    border: 1px solid #36373d;
+    border-radius: 999px;
+    background: #17181b;
+    color: #c7c8ce;
+    font-size: 10px;
+    font-weight: 550;
+    line-height: 1.2;
+}
+
+.yk-reminder-status.is-missed {
+    border-color: rgba(241, 38, 73, 0.45);
+    background: rgba(151, 8, 37, 0.2);
+    color: #ff4966;
+}
+
+.yk-reminder-card-time p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #adb0ba;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.yk-reminder-card-time p svg {
+    flex: 0 0 auto;
+}
+
+.yk-reminder-card-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 7px;
+    min-width: 0;
+}
+
+.yk-reminder-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    min-height: 42px;
+    padding: 7px 10px;
+    border: 1px solid #3a3c43;
+    border-radius: 8px;
+    background: rgba(10, 11, 13, 0.6);
+    color: #ece9ec;
+    font-size: 12px;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.yk-reminder-action svg {
+    flex: 0 0 auto;
+}
+
+.yk-reminder-action-edit:hover:not(:disabled) {
+    border-color: #6b6d75;
+    background: #16171a;
+}
+
+.yk-reminder-action-complete {
+    border-color: #145a40;
+    background: rgba(7, 65, 43, 0.22);
+    color: #47d99a;
+}
+
+.yk-reminder-action-complete:hover:not(:disabled) {
+    border-color: #22a96f;
+    background: rgba(8, 86, 55, 0.32);
+}
+
+.yk-reminder-action-cancel {
+    border-color: #6a1025;
+    background: rgba(85, 8, 25, 0.13);
+    color: #ff3b5a;
+}
+
+.yk-reminder-action-cancel:hover:not(:disabled) {
+    border-color: #bf1c3e;
+    background: rgba(132, 9, 35, 0.24);
+}
+
+.yk-reminder-action:disabled {
+    cursor: not-allowed;
+    opacity: 0.48;
+}
+
+.yk-reminders-footnote {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-top: 0;
+    padding: 23px 5px 0;
+    border-top: 1px solid #26272b;
+    color: #777982;
+}
+
+.yk-reminders-footnote svg {
+    flex: 0 0 auto;
+}
+
+.yk-reminders-footnote p {
+    margin: 0;
+    color: #888a94;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Empty state inspired by the reference's orbital bell. */
+.yk-reminders-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(390px, 52vh, 510px);
+    padding: 26px 16px 40px;
+    text-align: center;
+}
+
+.yk-reminders-orbit {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 0 0 8px;
+}
+
+.yk-reminders-orbit>svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    stroke: #34363e;
+    stroke-width: 1.1;
+}
+
+.yk-reminders-orbit>svg .yk-reminders-orbit-red {
+    stroke: #c51a3a;
+    stroke-width: 1.5;
+}
+
+.yk-reminders-orbit>svg .yk-reminders-orbit-dot-light {
+    fill: #f0edf0;
+    stroke: none;
+}
+
+.yk-reminders-orbit>svg .yk-reminders-orbit-dot-red {
+    fill: #eb1741;
+    stroke: none;
+}
+
+.yk-reminders-orbit-core {
+    position: absolute;
+    inset: 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #34363e;
+    border-radius: 50%;
+    background: rgba(12, 13, 15, 0.82);
+    color: #f12649;
+}
+
+.yk-reminders-empty-state h2 {
+    margin: -1px 0 12px;
+    color: #f2eeef;
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    font-size: clamp(24px, 2.8vw, 34px);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+
+.yk-reminders-empty-state>p {
+    margin: 0 0 4px;
+    color: #a4a6b0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.yk-reminders-empty-button {
+    min-width: 270px;
+    margin-top: 20px;
+}
+
+.yk-reminders-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 300px;
+    color: #a4a6b0;
+}
+
+.yk-reminders-loading p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.yk-reminders-spinner {
+    width: 27px;
+    height: 27px;
+    border: 2px solid #393a40;
+    border-top-color: #f12649;
+    border-radius: 50%;
+    animation: yk-reminder-spin 800ms linear infinite;
+}
+
+@keyframes yk-reminder-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Shared create/edit modal styles. BrainZen's existing Set Reminder dialog
+   uses this same class family so the two entry points stay visually aligned.
+   -------------------------------------------------------------------------- */
+
+.yk-reminder-modal {
+    --yr-modal-red: #d20a31;
+    --yr-modal-red-bright: #f12649;
+    width: min(540px, calc(100vw - 30px));
+    max-width: 100%;
+    max-height: min(90dvh, 820px);
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    margin: 0;
+    padding: clamp(21px, 3vw, 28px);
+    border: 1px solid var(--yr-modal-red);
+    border-radius: 16px;
+    background: linear-gradient(145deg, #111113, #08090b 82%);
+    box-shadow: 0 26px 86px rgba(0, 0, 0, 0.62);
+    color: #f2eef1;
+}
+
+.yk-reminder-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.yk-reminder-heading>div {
+    min-width: 0;
+}
+
+.yk-reminder-kicker {
+    margin: 0 0 7px;
+    color: #f12649 !important;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 0.13em;
+}
+
+.yk-reminder-heading h2 {
+    margin: 0;
+    color: #f4eff2;
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    font-size: clamp(26px, 3vw, 35px);
+    font-weight: 400;
+    line-height: 1.14;
+    overflow-wrap: anywhere;
+}
+
+.yk-reminder-heading>div>p:last-child {
+    margin: 8px 0 0;
+    color: #a8a3ad;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.yk-reminder-modal .yk-modal-close,
+.yk-reminder-confirm-modal .yk-modal-close {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #b6b4bd;
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.yk-reminder-modal .yk-modal-close:hover:not(:disabled),
+.yk-reminder-confirm-modal .yk-modal-close:hover:not(:disabled) {
+    border-color: #383940;
+    background: #1a1b1f;
+    color: #fff;
+}
+
+.yk-reminder-form {
+    display: grid;
+    gap: 15px;
+}
+
+.yk-reminder-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.yk-reminder-field>label {
+    color: #f0edf0;
+    font-size: 12px;
+    font-weight: 550;
+}
+
+.yk-reminder-field>label>span:not(.yk-optional) {
+    color: #ff3655;
+}
+
+.yk-reminder-field>label>.yk-optional {
+    color: #97919c;
+    font-weight: 400;
+}
+
+.yk-reminder-field>p {
+    margin: -1px 0 2px;
+    color: #9f99a2;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.yk-reminder-title-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 43px;
+    padding: 0 12px;
+    border: 1px solid #343238;
+    border-radius: 8px;
+    background: #0b0c0e;
+    transition: border-color 150ms ease;
+}
+
+.yk-reminder-title-input-wrap:focus-within,
+.yk-reminder-date-input:focus-within,
+.yk-reminder-time-input:focus-within,
+.yk-reminder-field textarea:focus {
+    border-color: #9c243d;
+}
+
+.yk-reminder-title-input-wrap input {
+    flex: 1;
+    min-width: 0;
+    min-height: 41px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #f0edf0;
+    font-size: 13px;
+}
+
+.yk-reminder-title-input-wrap input::placeholder,
+.yk-reminder-field textarea::placeholder {
+    color: #77727b;
+}
+
+.yk-reminder-title-input-wrap>span {
+    color: #938d97;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.yk-reminder-date-time {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 9px;
+}
+
+.yk-reminder-date-input,
+.yk-reminder-time-input {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 11px;
+    border: 1px solid #343238;
+    border-radius: 8px;
+    background: #0b0c0e;
+    color: #d5cfd8;
+    transition: border-color 150ms ease;
+}
+
+.yk-reminder-date-input>svg,
+.yk-reminder-time-input>span {
+    flex: 0 0 auto;
+}
+
+.yk-reminder-time-input>span {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.yk-reminder-date-input input,
+.yk-reminder-time-input input {
+    min-width: 0;
+    width: 100%;
+    min-height: 42px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #f0edf0;
+    font-size: 12px;
+}
+
+.yk-reminder-field textarea {
+    display: block;
+    width: 100%;
+    min-height: 81px;
+    padding: 11px 12px;
+    border: 1px solid #343238;
+    border-radius: 8px;
+    outline: 0;
+    resize: vertical;
+    background: #0b0c0e;
+    color: #f0edf0;
+    font-size: 13px;
+    line-height: 1.5;
+    transition: border-color 150ms ease;
+}
+
+.yk-reminder-related-select {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 10px 0 12px;
+    border: 1px solid #343238;
+    border-radius: 8px;
+    background: #0b0c0e;
+    color: #e6e1e7;
+}
+
+.yk-reminder-related-select>svg {
+    flex: 0 0 auto;
+    color: #c7c1ca;
+}
+
+.yk-reminder-related-select select {
+    min-width: 0;
+    flex: 1;
+    min-height: 42px;
+    appearance: none;
+    padding: 0 20px 0 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #f0edf0;
+    font-size: 12px;
+}
+
+.yk-reminder-related-select select:disabled {
+    color: #99949d;
+    opacity: 0.8;
+}
+
+.yk-reminder-related-select select option {
+    background: #111215;
+    color: #f1edf1;
+}
+
+.yk-reminder-related-select>button {
+    display: inline-grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #d7d1d9;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.yk-reminder-related-select>button:hover:not(:disabled) {
+    background: #25242a;
+}
+
+.yk-reminder-related-select>button:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.yk-related-chevron {
+    position: absolute;
+    right: 12px;
+    color: #a8a3ad;
+    pointer-events: none;
+}
+
+.yk-modal-error {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid rgba(241, 38, 73, 0.45);
+    border-radius: 8px;
+    background: rgba(108, 10, 31, 0.18);
+    color: #ff8b9d;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.yk-reminder-form-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+    gap: 10px;
+    margin-top: 3px;
+}
+
+.yk-reminder-form-actions .yk-primary-action,
+.yk-reminder-form-actions .yk-secondary-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 550;
+    cursor: pointer;
+    transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.yk-reminder-form-actions .yk-primary-action {
+    border: 1px solid #ed123e;
+    background: linear-gradient(110deg, #e20a35, #c9002c);
+    color: #fff;
+}
+
+.yk-reminder-form-actions .yk-primary-action:hover:not(:disabled) {
+    border-color: #ff3a59;
+    background: linear-gradient(110deg, #f11240, #d50031);
+}
+
+.yk-reminder-form-actions .yk-secondary-action {
+    border: 1px solid #393a40;
+    background: #0c0d0f;
+    color: #d9d6da;
+}
+
+.yk-reminder-form-actions .yk-secondary-action:hover:not(:disabled) {
+    border-color: #666872;
+    background: #151619;
+}
+
+.yk-reminder-form-actions button:disabled {
+    cursor: wait;
+    opacity: 0.55;
+}
+
+.yk-reminder-form-footnote {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 1px 0 0;
+    color: #96909a;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.yk-reminder-form-footnote svg {
+    flex: 0 0 auto;
+    margin-top: 1px;
+}
+
+/* Action confirmation — one centered dialog per action, not both at once. */
+.yk-reminder-confirm-backdrop {
+    background: rgba(0, 0, 0, 0.58);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.yk-reminder-confirm-modal {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(500px, calc(100vw - 30px));
+    min-height: 360px;
+    padding: 30px 25px 23px;
+    border: 1px solid #92203a;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #101113, #08090b 85%);
+    box-shadow: 0 26px 86px rgba(0, 0, 0, 0.62);
+    color: #f1edf0;
+    text-align: center;
+}
+
+.yk-reminder-confirm-modal.is-complete {
+    border-color: #1b8158;
+}
+
+.yk-reminder-confirm-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+}
+
+.yk-reminder-confirm-icon {
+    display: grid;
+    place-items: center;
+    width: 59px;
+    height: 59px;
+    margin: 1px 0 6px;
+    border: 1.5px solid #f12649;
+    border-radius: 50%;
+    color: #f12649;
+}
+
+.yk-reminder-confirm-modal.is-complete .yk-reminder-confirm-icon {
+    border-color: #21cf8a;
+    color: #21cf8a;
+}
+
+.yk-reminder-confirm-modal h2 {
+    margin: 1px 0 8px;
+    color: #f3eff1;
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    font-size: clamp(22px, 2.5vw, 27px);
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+.yk-reminder-confirm-reminder-title {
+    max-width: 100%;
+    margin: 0 0 5px;
+    color: #e9e4e8;
+    font-size: 13px;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+}
+
+.yk-reminder-confirm-copy {
+    max-width: 360px;
+    margin: 7px 0 24px;
+    color: #a6a5ae;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.yk-reminder-confirm-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+    margin-top: auto;
+}
+
+.yk-reminder-confirm-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    min-height: 43px;
+    padding: 8px 10px;
+    border: 1px solid #3d3e45;
+    border-radius: 8px;
+    background: #0b0c0e;
+    color: #e6e2e6;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.yk-reminder-confirm-actions .yk-reminder-confirm-keep:hover:not(:disabled) {
+    border-color: #6c6e77;
+    background: #16171a;
+}
+
+.yk-reminder-confirm-actions .yk-reminder-confirm-commit {
+    border-color: #8f1731;
+    background: rgba(109, 8, 30, 0.16);
+    color: #ff4966;
+}
+
+.yk-reminder-confirm-modal.is-complete .yk-reminder-confirm-actions .yk-reminder-confirm-commit {
+    border-color: #1b7954;
+    background: rgba(7, 83, 53, 0.2);
+    color: #38d99a;
+}
+
+.yk-reminder-confirm-actions button:disabled {
+    cursor: wait;
+    opacity: 0.5;
+}
+
+@media (max-width: 1160px) {
+    .yk-reminder-card {
+        grid-template-columns: 52px minmax(0, 1fr) minmax(175px, 0.68fr);
+        gap: 15px;
+    }
+
+    .yk-reminder-card-actions {
+        grid-column: 2 / -1;
+    }
+}
+
+@media (max-width: 760px) {
+    .yk-reminders-hero {
+        align-items: flex-start;
+        min-height: 190px;
+        padding: 24px 20px;
+    }
+
+    .yk-reminders-new-button {
+        min-width: 0;
+        min-height: 43px;
+        padding: 0 13px;
+        font-size: 12px;
+    }
+
+    .yk-reminders-body {
+        gap: 17px;
+        padding: 14px 18px 32px;
+    }
+
+    .yk-reminders-notification-banner {
+        grid-template-columns: 28px minmax(0, 1fr);
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .yk-reminders-notification-button {
+        grid-column: 2;
+        justify-self: start;
+        min-width: min(100%, 205px);
+        min-height: 36px;
+    }
+
+    .yk-reminder-card {
+        grid-template-columns: 45px minmax(0, 1fr);
+        align-items: start;
+        gap: 13px;
+        padding: 13px;
+    }
+
+    .yk-reminder-card-icon {
+        width: 45px;
+        height: 45px;
+    }
+
+    .yk-reminder-card-main h3 {
+        font-size: 18px;
+    }
+
+    .yk-reminder-card-time {
+        grid-column: 2;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .yk-reminder-card-actions {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .yk-reminder-action {
+        gap: 5px;
+        padding: 7px 6px;
+        font-size: 11px;
+    }
+
+    .yk-reminders-group-heading {
+        gap: 9px 14px;
+    }
+}
+
+@media (max-width: 520px) {
+    .yk-reminders-hero {
+        flex-direction: column;
+        justify-content: center;
+        gap: 16px;
+        min-height: 0;
+        padding: 24px 17px;
+        background-position: center, center, 61% center;
+    }
+
+    .yk-reminders-kicker {
+        margin-bottom: 9px;
+        font-size: 10px;
+    }
+
+    .yk-reminders-hero h1 {
+        font-size: 31px;
+    }
+
+    .yk-reminders-hero-copy>p:last-child {
+        max-width: 290px;
+        font-size: 13px;
+    }
+
+    .yk-reminders-new-button {
+        align-self: flex-start;
+    }
+
+    .yk-reminders-body {
+        padding-inline: 12px;
+    }
+
+    .yk-reminder-card-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .yk-reminder-action {
+        justify-content: flex-start;
+        padding-inline: 12px;
+    }
+
+    .yk-reminders-orbit {
+        width: 184px;
+        height: 184px;
+    }
+
+    .yk-reminders-empty-state {
+        min-height: 370px;
+        padding-inline: 8px;
+    }
+
+    .yk-reminders-empty-state h2 {
+        font-size: 25px;
+    }
+
+    .yk-reminders-empty-state>p {
+        max-width: 310px;
+        font-size: 12px;
+    }
+
+    .yk-reminders-empty-button {
+        min-width: min(270px, 100%);
+    }
+
+    .yk-reminder-modal {
+        padding: 20px 17px;
+    }
+
+    .yk-reminder-heading h2 {
+        font-size: 28px;
+    }
+
+    .yk-reminder-date-time {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .yk-reminder-form-actions,
+    .yk-reminder-confirm-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .yk-reminder-confirm-modal {
+        min-height: 330px;
+        padding: 28px 17px 17px;
+    }
+
+    .yk-reminder-confirm-copy {
+        margin-bottom: 17px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .yk-reminder-action,
+    .yk-reminders-new-button,
+    .yk-reminders-empty-button,
+    .yk-reminders-spinner {
+        transition: none;
+        animation: none;
+    }
+}
+
+
+/* The linked content title itself opens the existing BrainZen details modal. */
+.yk-reminder-card-related {
+    min-width: 0;
+}
+
+.yk-reminder-card-link>span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.yk-reminder-linked-title {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #e08394;
+    font: inherit;
+    line-height: inherit;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: rgba(224, 131, 148, 0.5);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.yk-reminder-linked-title:hover {
+    color: #ffd5dd;
+    text-decoration-color: currentColor;
+}
+
+.yk-reminder-linked-title:focus-visible {
+    outline: 2px solid #ff3a59;
+    outline-offset: 3px;
+    border-radius: 2px;
+}

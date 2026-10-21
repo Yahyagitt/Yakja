@@ -1,0 +1,9 @@
+.bz-main {
+  height: 100vh;
+  min-height: 560px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+  scroll-behavior: auto;
+}

@@ -1,0 +1,865 @@
+/* Yakja's dedicated Clerk sign-in page. Styling is intentionally isolated. */
+
+/*
+ * Clerk is shown as a full-screen experience. Keep the document/root dark and
+ * fixed while this page is mounted so body scrolling cannot reveal the light
+ * global canvas above or around the bridge artwork. The sign-in surface owns
+ * its own scrolling when zoomed or when the viewport is short.
+ */
+html:has(.yk-signin-page) {
+    height: 100%;
+    min-height: 100%;
+    overflow: hidden;
+    background: #101114 !important;
+}
+
+body:has(.yk-signin-page) {
+    width: 100%;
+    min-width: 320px;
+    height: 100%;
+    min-height: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #101114 !important;
+}
+
+#root:has(.yk-signin-page) {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+    background: #101114 !important;
+    text-align: left;
+}
+
+.yk-signin-page {
+    --yk-signin-ivory: #f4f0ed;
+    --yk-signin-muted: #bbb5b3;
+    --yk-signin-red: #d01838;
+    --yk-signin-border: rgba(239, 232, 229, 0.29);
+    position: fixed;
+    inset: 0;
+    isolation: isolate;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    color: var(--yk-signin-ivory);
+    background: #171a1d;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.yk-signin-page::before,
+.yk-signin-page::after {
+    position: fixed;
+    inset: 0;
+    content: "";
+    pointer-events: none;
+}
+
+.yk-signin-page::before {
+    z-index: -2;
+    background-image: url('/assets/auth/bridge-background.png');
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    opacity: 0;
+    /* Let the brand, story text, and auth card finish entering before revealing the artwork. */
+    animation: yk-signin-background-reveal 560ms cubic-bezier(0.2, 0.7, 0.2, 1) 760ms both;
+    transform: scale(1.015);
+}
+
+.yk-signin-page::after {
+    z-index: -1;
+    background:
+        linear-gradient(90deg, rgba(8, 10, 12, 0.14) 0%, rgba(8, 10, 12, 0.08) 43%, rgba(5, 6, 8, 0.34) 100%),
+        linear-gradient(180deg, rgba(8, 9, 11, 0.12) 0%, transparent 38%, rgba(5, 6, 7, 0.30) 100%);
+}
+
+.yk-signin-brand {
+    position: absolute;
+    z-index: 3;
+    top: clamp(22px, 3.6vw, 58px);
+    left: clamp(24px, 5.1vw, 86px);
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 46px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #f4f0ed;
+    cursor: pointer;
+    animation: yk-signin-brand-in 440ms ease-out 60ms both;
+}
+
+.yk-signin-brand img {
+    display: block;
+    width: 52px;
+    height: 64px;
+    object-fit: contain;
+    flex: 0 0 auto;
+    background: transparent;
+    filter: drop-shadow(0 0 7px rgba(244, 240, 237, 0.12));
+}
+
+.yk-signin-brand span {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(20px, 1.7vw, 28px);
+    letter-spacing: 0.10em;
+    line-height: 1;
+}
+
+.yk-signin-brand:focus-visible {
+    outline: 2px solid #ed2448;
+    outline-offset: 7px;
+}
+
+.yk-signin-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 590px);
+    align-items: center;
+    gap: clamp(42px, 5.2vw, 88px);
+    width: 100%;
+    max-width: 1760px;
+    min-height: 100vh;
+    min-height: 100svh;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: clamp(118px, 15.5vh, 158px) clamp(32px, 5.3vw, 90px) clamp(36px, 5vh, 56px);
+}
+
+.yk-signin-story {
+    min-width: 0;
+    width: 100%;
+    align-self: center;
+    padding: 0 0 0 clamp(0px, 0.2vw, 4px);
+    animation: yk-signin-story-in 520ms cubic-bezier(0.2, 0.75, 0.25, 1) 80ms both;
+
+}
+
+.yk-signin-story-mark {
+    /* The eyebrow already carries the intended red accent; remove the stray vertical stroke. */
+    display: none;
+}
+
+.yk-signin-story-copy {
+    max-width: 650px;
+}
+
+.yk-signin-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 17px;
+    color: #e0dad7;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.19em;
+    line-height: 1.6;
+}
+
+.yk-signin-eyebrow::before {
+    width: 29px;
+    height: 1px;
+    flex: 0 0 auto;
+    background: var(--yk-signin-red);
+    content: "";
+}
+
+.yk-signin-story h1 {
+    margin: 0;
+    color: #f7f3f0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(42px, 3.55vw, 62px);
+    font-weight: 400;
+    letter-spacing: -0.035em;
+    line-height: 1.07;
+    text-wrap: balance;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.12);
+}
+
+.yk-signin-story h1 em {
+    color: #e2183e;
+    font-style: normal;
+}
+
+.yk-signin-tagline {
+    margin: 17px 0 0;
+    color: rgba(248, 244, 241, 0.76);
+    font-size: clamp(14px, 1.25vw, 20px);
+    font-weight: 400;
+    letter-spacing: 0.34em;
+    line-height: 1.6;
+}
+
+.yk-signin-story-rule {
+    display: block;
+    width: 44px;
+    height: 1px;
+    margin-top: 25px;
+    background: rgba(245, 240, 237, 0.75);
+}
+
+.yk-signin-panel {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: clamp(30px, 3.05vw, 46px) clamp(26px, 3.15vw, 48px) clamp(28px, 2.8vw, 40px);
+    border: 1px solid rgba(241, 235, 232, 0.34);
+    border-radius: 16px;
+    /* A proper glass panel: the bridge remains visible, while the controls retain contrast. */
+    background: linear-gradient(132deg, rgba(13, 14, 16, 0.40), rgba(12, 12, 14, 0.29) 62%, rgba(10, 11, 13, 0.42));
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.055);
+    backdrop-filter: blur(12px) saturate(112%);
+    -webkit-backdrop-filter: blur(12px) saturate(112%);
+    animation: yk-signin-panel-in 560ms cubic-bezier(0.18, 0.78, 0.22, 1) 120ms both;
+}
+
+.yk-signin-corner {
+    /* Older corner ornaments caused disconnected red strokes across the card edges. */
+    display: none !important;
+}
+
+.yk-signin-panel-heading {
+    margin: 0 0 22px;
+}
+
+.yk-signin-panel-rule {
+    display: block;
+    width: 44px;
+    height: 2px;
+    margin-bottom: 17px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #ed2142, #a50d28);
+}
+
+.yk-signin-panel-heading h2 {
+    margin: 0;
+    color: #fbf7f4;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(30px, 2.7vw, 44px);
+    font-weight: 400;
+    letter-spacing: -0.026em;
+    line-height: 1.12;
+}
+
+.yk-signin-panel-heading>p {
+    margin: 10px 0 0;
+    color: #c2bbba;
+    font-size: 10px;
+    font-weight: 550;
+    letter-spacing: 0.30em;
+    line-height: 1.6;
+}
+
+.yk-signin-clerk,
+.yk-signin-clerk * {
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.yk-signin-clerk {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    color: var(--yk-signin-ivory);
+}
+
+.yk-signin-clerk .cl-rootBox,
+.yk-signin-clerk .cl-cardBox,
+.yk-signin-clerk .cl-card,
+.yk-signin-clerk .cl-main,
+.yk-signin-clerk .cl-form,
+.yk-signin-clerk .cl-formFieldRow,
+.yk-signin-clerk .cl-socialButtons,
+.yk-signin-clerk .cl-footer {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.yk-signin-clerk .cl-cardBox {
+    box-shadow: none !important;
+}
+
+.yk-signin-clerk .cl-card {
+    gap: 0;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.yk-signin-clerk .cl-header {
+    display: none !important;
+}
+
+.yk-signin-clerk .cl-main {
+    width: 100%;
+    gap: 0;
+}
+
+.yk-signin-clerk .cl-form {
+    gap: 0;
+}
+
+.yk-signin-clerk .cl-formFieldLabel {
+    display: block;
+    height: auto;
+    overflow: visible;
+    line-height: 1.5;
+    margin-bottom: 8px;
+    color: #e3ddda;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px;
+    font-style: normal;
+    font-variant: normal;
+    text-decoration: none;
+    text-transform: none;
+    font-weight: 550;
+    letter-spacing: 0.08em;
+}
+
+/* Clerk's email label should be plain text; avoid a detached pseudo-mark over its first letter. */
+.yk-signin-clerk .cl-formFieldLabel::before,
+.yk-signin-clerk .cl-formFieldLabel::after {
+    content: none !important;
+    display: none !important;
+}
+
+.yk-signin-clerk .cl-formFieldRow {
+    margin-bottom: 15px;
+}
+
+.yk-signin-clerk .cl-formFieldInput {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 50px;
+    border: 1px solid rgba(232, 225, 222, 0.26) !important;
+    border-radius: 5px !important;
+    background: rgba(9, 10, 12, 0.60) !important;
+    color: #f8f4f1 !important;
+    box-shadow: none !important;
+    font-size: 14px;
+    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.yk-signin-clerk .cl-formFieldInput::placeholder {
+    color: rgba(215, 209, 206, 0.45) !important;
+}
+
+.yk-signin-clerk .cl-formFieldInput:focus {
+    border-color: rgba(226, 24, 62, 0.90) !important;
+    background: rgba(10, 11, 13, 0.86) !important;
+    box-shadow: 0 0 0 3px rgba(208, 24, 56, 0.11) !important;
+}
+
+.yk-signin-clerk .cl-formFieldInputShowPasswordButton,
+.yk-signin-clerk .cl-formFieldAction {
+    color: #c9c1be !important;
+}
+
+.yk-signin-clerk .cl-formFieldAction {
+    color: #ef2548 !important;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+}
+
+.yk-signin-clerk .cl-formButtonPrimary {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 17px;
+    border: 1px solid rgba(238, 37, 72, 0.82) !important;
+    border-radius: 5px !important;
+    background: linear-gradient(100deg, rgba(196, 14, 47, 0.98), rgba(101, 10, 25, 0.96)) !important;
+    color: #fff9f7 !important;
+    box-shadow: 0 9px 27px rgba(164, 8, 36, 0.19) !important;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    transition: filter 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.yk-signin-clerk .cl-formButtonPrimary:hover {
+    filter: brightness(1.12);
+    box-shadow: 0 11px 31px rgba(164, 8, 36, 0.27) !important;
+}
+
+.yk-signin-clerk .cl-formButtonPrimary:active {
+    transform: translateY(1px);
+}
+
+.yk-signin-clerk .cl-dividerRow {
+    margin: 26px 0 23px;
+    gap: 13px;
+}
+
+.yk-signin-clerk .cl-dividerLine {
+    height: 1px;
+    background: rgba(232, 225, 222, 0.27) !important;
+}
+
+.yk-signin-clerk .cl-dividerText {
+    color: #b7b0ae !important;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Provider layout is applied to the actual button parent in the final rule below. */
+
+.yk-signin-clerk .cl-socialButtonsBlockButton {
+    min-width: 0;
+    min-height: 50px;
+    padding: 8px 10px;
+    border: 1px solid rgba(232, 225, 222, 0.28) !important;
+    border-radius: 5px !important;
+    background: rgba(7, 8, 10, 0.28) !important;
+    color: #f0ebe8 !important;
+    box-shadow: none !important;
+    transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.yk-signin-clerk .cl-socialButtonsBlockButton:hover {
+    border-color: rgba(227, 27, 62, 0.70) !important;
+    background: rgba(35, 14, 19, 0.68) !important;
+    transform: translateY(-1px);
+}
+
+.yk-signin-clerk .cl-socialButtonsBlockButtonText {
+    overflow: hidden;
+    color: #f0ebe8 !important;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-overflow: ellipsis;
+}
+
+.yk-signin-clerk .cl-footer {
+    margin-top: 27px;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.yk-signin-clerk .cl-footerAction {
+    gap: 7px;
+    align-items: center;
+    justify-content: center;
+    color: #c4bdbb !important;
+    font-size: 12px;
+    text-align: center;
+}
+
+.yk-signin-clerk .cl-footerActionText {
+    color: #c4bdbb !important;
+    font-size: 12px;
+}
+
+.yk-signin-clerk .cl-footerActionLink {
+    color: #f02b4b !important;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none !important;
+}
+
+.yk-signin-clerk .cl-footerActionLink:hover {
+    color: #ff6a7e !important;
+    text-decoration: underline !important;
+    text-underline-offset: 4px;
+}
+
+.yk-signin-clerk .cl-formFieldErrorText,
+.yk-signin-clerk .cl-alertText {
+    color: #ff7789 !important;
+}
+
+.yk-signin-clerk .cl-alert {
+    border: 1px solid rgba(227, 38, 70, 0.40);
+    background: rgba(115, 12, 31, 0.22);
+    color: #ffb2bd;
+}
+
+.yk-signin-clerk .cl-identityPreview {
+    border-color: rgba(232, 225, 222, 0.25);
+    background: rgba(8, 9, 11, 0.44);
+}
+
+.yk-signin-clerk button:focus-visible,
+.yk-signin-clerk a:focus-visible,
+.yk-signin-clerk input:focus-visible {
+    outline: 2px solid rgba(237, 40, 72, 0.90) !important;
+    outline-offset: 3px;
+}
+
+@keyframes yk-signin-background-reveal {
+    from {
+        opacity: 0;
+        transform: scale(1.015);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes yk-signin-brand-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes yk-signin-story-in {
+    from {
+        opacity: 0;
+        transform: translate3d(-24px, 0, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes yk-signin-panel-in {
+    from {
+        opacity: 0;
+        transform: translate3d(36px, 0, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@media (min-width: 1500px) {
+    .yk-signin-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 610px);
+    }
+}
+
+@media (max-width: 1080px) {
+    .yk-signin-layout {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: clamp(28px, 3.3vw, 48px);
+        padding-right: 32px;
+        padding-left: 32px;
+    }
+
+    .yk-signin-story h1 {
+        font-size: clamp(40px, 4.5vw, 54px);
+    }
+
+    .yk-signin-panel {
+        padding: 34px 30px 30px;
+    }
+}
+
+@media (max-width: 800px) {
+    .yk-signin-page {
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .yk-signin-page::before {
+        position: fixed;
+        background-position: 42% center;
+    }
+
+    .yk-signin-page::after {
+        position: fixed;
+        background:
+            linear-gradient(90deg, rgba(6, 8, 10, 0.47), rgba(6, 8, 10, 0.35)),
+            linear-gradient(180deg, rgba(6, 7, 8, 0.12), rgba(5, 6, 7, 0.64));
+    }
+
+    .yk-signin-brand {
+        top: 22px;
+        left: 22px;
+    }
+
+    .yk-signin-brand img {
+        width: 46px;
+        height: 56px;
+    }
+
+    .yk-signin-brand span {
+        font-size: 21px;
+    }
+
+    .yk-signin-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 29px;
+        min-height: 100svh;
+        padding: 104px 22px 34px;
+    }
+
+    .yk-signin-story {
+        padding: 0 2px;
+    }
+
+
+    .yk-signin-eyebrow {
+        margin-bottom: 9px;
+        font-size: 9px;
+    }
+
+    .yk-signin-story h1 {
+        font-size: clamp(36px, 8vw, 52px);
+        line-height: 1.04;
+    }
+
+    .yk-signin-tagline {
+        margin-top: 10px;
+        font-size: 13px;
+        letter-spacing: 0.25em;
+    }
+
+    .yk-signin-story-rule {
+        margin-top: 15px;
+    }
+
+    .yk-signin-panel {
+        max-width: 590px;
+        margin: 0 auto;
+        padding: 28px 22px 25px;
+        border-radius: 12px;
+        background: linear-gradient(132deg, rgba(13, 14, 16, 0.44), rgba(12, 12, 14, 0.34) 62%, rgba(10, 11, 13, 0.46));
+        backdrop-filter: blur(12px) saturate(112%);
+        -webkit-backdrop-filter: blur(12px) saturate(112%);
+    }
+
+    .yk-signin-panel-heading {
+        margin-bottom: 22px;
+    }
+
+    .yk-signin-panel-rule {
+        margin-bottom: 15px;
+    }
+
+    .yk-signin-panel-heading h2 {
+        font-size: clamp(28px, 6vw, 36px);
+    }
+
+    .yk-signin-panel-heading>p {
+        margin-top: 9px;
+        font-size: 9px;
+        letter-spacing: 0.24em;
+    }
+}
+
+@media (max-width: 440px) {
+    .yk-signin-layout {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+
+    .yk-signin-panel {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .yk-signin-clerk .cl-socialButtonsBlockButton {
+        padding-right: 6px;
+        padding-left: 6px;
+    }
+
+    .yk-signin-clerk .cl-socialButtonsBlockButtonText {
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .yk-signin-page::before,
+    .yk-signin-brand,
+    .yk-signin-story,
+    .yk-signin-panel {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .yk-signin-clerk .cl-formFieldInput,
+    .yk-signin-clerk .cl-formButtonPrimary,
+    .yk-signin-clerk .cl-socialButtonsBlockButton {
+        transition: none !important;
+    }
+}
+
+.yk-signin-page[data-auth-view="sign-up"]::before {
+    background-image: url('/assets/auth/signup-background.png');
+    background-position: left center;
+    background-size: cover;
+}
+
+/* Keep all Clerk form elements inside the card. */
+.yk-signin-panel,
+.yk-signin-panel-heading,
+.yk-signin-clerk,
+.yk-signin-clerk .cl-rootBox,
+.yk-signin-clerk .cl-cardBox,
+.yk-signin-clerk .cl-card {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.yk-signin-clerk {
+    overflow-wrap: anywhere;
+}
+
+/* At reduced viewport widths or higher browser zoom, avoid squeezing
+   the story and authentication card into two narrow columns. */
+@media (max-width: 1080px) {
+    .yk-signin-layout {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        align-content: center;
+        gap: 30px;
+        min-height: 100svh;
+        padding: 112px 28px 36px;
+    }
+
+    .yk-signin-story {
+        width: 100%;
+        max-width: 590px;
+    }
+
+    .yk-signin-panel {
+        width: 100%;
+        max-width: 590px;
+        margin: 0 auto;
+    }
+}
+
+/* Short screens need a scrollable page rather than clipped controls. */
+@media (max-height: 760px) and (min-width: 801px) {
+    .yk-signin-layout {
+        align-items: start;
+        padding-top: 105px;
+        padding-bottom: 32px;
+    }
+
+    .yk-signin-panel {
+        padding-top: 28px;
+        padding-bottom: 26px;
+    }
+}
+
+/* Do not animate the layout into an unexpected position when returning
+   from Clerk's sign-out redirect. */
+@media (prefers-reduced-motion: reduce) {
+
+    .yk-signin-page *,
+    .yk-signin-page::before,
+    .yk-signin-page::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+
+/* Lighter glass effect: let the background artwork show through. */
+.yk-signin-panel {
+    background: linear-gradient(132deg,
+            rgba(13, 14, 16, 0.27),
+            rgba(12, 12, 14, 0.19) 62%,
+            rgba(10, 11, 13, 0.29)) !important;
+    backdrop-filter: blur(9px) saturate(112%);
+    -webkit-backdrop-filter: blur(9px) saturate(112%);
+}
+
+/* Keep the same glass effect on smaller screens. */
+@media (max-width: 800px) {
+    .yk-signin-panel {
+        background: linear-gradient(132deg,
+                rgba(13, 14, 16, 0.30),
+                rgba(12, 12, 14, 0.22) 62%,
+                rgba(10, 11, 13, 0.32)) !important;
+    }
+}
+
+/*
+ * Social providers: do not grid the outer socialButtons wrapper. Clerk may
+ * place a single inner provider-container inside it; gridding the outer wrapper
+ * squeezes that inner container into column one, leaving both buttons stacked.
+ * SignInPage.tsx adds yk-social-provider-grid to Clerk's
+ * socialButtonsBlockButtons element via appearance.elements.
+ */
+.yk-signin-clerk .cl-socialButtons {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+}
+
+.yk-signin-clerk .yk-social-provider-grid,
+.yk-signin-clerk .cl-socialButtonsBlockButtons {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+}
+
+.yk-signin-clerk .yk-social-provider-grid>.cl-socialButtonsBlockButton,
+.yk-signin-clerk .cl-socialButtonsBlockButtons>.cl-socialButtonsBlockButton {
+    grid-column: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+}
+
+.yk-signin-clerk .cl-socialButtonsBlockButton {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 48px;
+    padding: 8px 8px !important;
+}
+
+@media (max-width: 420px) {
+
+    .yk-signin-clerk .yk-social-provider-grid,
+    .yk-signin-clerk .cl-socialButtonsBlockButtons {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}

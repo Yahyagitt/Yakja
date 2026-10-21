@@ -1,0 +1,188 @@
+.yk-shared-page {
+    min-height: 100vh;
+    color: #f0edef;
+    background: radial-gradient(ellipse at 50% 0%, rgba(111, 28, 36, .2), transparent 42%), #09090b;
+    font-family: Arial, sans-serif;
+}
+
+.yk-shared-header {
+    min-height: 76px;
+    padding: 0 clamp(20px, 6vw, 84px);
+    border-bottom: 1px solid #242126;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.yk-shared-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #f6f0f1;
+    text-decoration: none;
+    font-family: Arial, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.yk-shared-brand span {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    color: white;
+    background: #a72d3b;
+}
+
+.yk-shared-header>span,
+.yk-shared-eyebrow {
+    color: #df777f;
+    letter-spacing: .16em;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.yk-shared-content {
+    width: min(900px, calc(100% - 36px));
+    margin: 0 auto;
+    padding: clamp(48px, 8vw, 88px) 0 64px;
+}
+
+.yk-shared-content>h1,
+.yk-shared-state h1 {
+    max-width: 720px;
+    margin: 14px 0;
+    font-family: Arial, sans-serif;
+    font-size: clamp(32px, 5vw, 54px);
+    line-height: 1.08;
+    letter-spacing: -.04em;
+}
+
+.yk-shared-intro,
+.yk-shared-state>p {
+    color: #aaa4ad;
+    line-height: 1.7;
+}
+
+.yk-shared-list {
+    display: grid;
+    gap: 14px;
+    margin-top: 34px;
+}
+
+.yk-shared-card {
+    padding: clamp(20px, 3vw, 28px);
+    border: 1px solid #302a30;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(25, 22, 27, .96), rgba(13, 12, 15, .96));
+}
+
+.yk-shared-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    color: #a9a1ac;
+    font-size: 12px;
+}
+
+.yk-shared-meta span:first-child {
+    padding: 4px 8px;
+    border: 1px solid #473039;
+    border-radius: 6px;
+    color: #f2a3aa;
+    text-transform: capitalize;
+}
+
+.yk-shared-card h2 {
+    margin: 18px 0 8px;
+    font-family: Arial, sans-serif;
+    font-size: clamp(20px, 3vw, 27px);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.yk-shared-card p {
+    color: #bdb6c0;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.yk-shared-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 16px 0;
+}
+
+.yk-shared-tags span {
+    padding: 5px 8px;
+    border: 1px solid #302a30;
+    border-radius: 6px;
+    color: #c7bdc8;
+    font-size: 12px;
+}
+
+.yk-shared-open,
+.yk-shared-state a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    color: #f18c95;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.yk-shared-open:hover,
+.yk-shared-state a:hover {
+    color: #ffc2c7;
+}
+
+.yk-shared-state {
+    padding: 32px;
+    border: 1px solid #302a30;
+    border-radius: 16px;
+    background: #121014;
+}
+
+.yk-shared-error {
+    border-color: #63303a;
+}
+
+.yk-shared-footer {
+    padding: 24px 18px;
+    border-top: 1px solid #242126;
+    color: #77717c;
+    text-align: center;
+    font-size: 12px;
+}
+
+.yk-shared-signin {
+    max-width: 680px;
+    margin: 0 auto;
+    border-color: #58303a;
+}
+
+.yk-shared-signin>a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    margin-top: 16px;
+    padding: 0 17px;
+    border: 1px solid #dc0a34;
+    border-radius: 8px;
+    background: #d80a32;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 650;
+}
+
+.yk-shared-signin>a:hover {
+    background: #f20b3d;
+}

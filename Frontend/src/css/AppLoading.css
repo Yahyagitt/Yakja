@@ -1,0 +1,112 @@
+/* Lightweight Yakja startup state while Clerk resolves the session. */
+.yk-app-loading {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 28px;
+  color: #e8e4e0;
+  background: #080809;
+  font-family: 'DM Sans', Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.yk-app-loading__ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 72% 48%, rgba(119, 14, 32, .25), transparent 44%),
+    radial-gradient(ellipse at 20% 78%, rgba(40, 39, 42, .22), transparent 40%),
+    linear-gradient(120deg, #070708, #101012 52%, #080809);
+}
+
+.yk-app-loading__content {
+  position: relative;
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: yk-loading-arrive 420ms cubic-bezier(.2, .7, .25, 1) both;
+}
+
+.yk-app-loading__emblem {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 26px;
+  border: 1px solid rgba(220, 42, 64, .55);
+  background: rgba(8, 8, 9, .72);
+  box-shadow: 0 0 36px rgba(190, 17, 45, .12);
+}
+
+.yk-app-loading__emblem img {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.yk-app-loading__eyebrow {
+  margin: 0 0 13px;
+  color: #b9aeb0;
+  font-family: 'DM Mono', ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.yk-app-loading h1 {
+  margin: 0;
+  color: #f0eae6;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(27px, 4vw, 36px);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+
+.yk-app-loading h1 span { color: #d51c3c; }
+
+.yk-app-loading__progress {
+  position: relative;
+  width: min(210px, 70%);
+  height: 2px;
+  margin-top: 27px;
+  overflow: hidden;
+  background: #292428;
+}
+
+.yk-app-loading__progress span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  background: linear-gradient(90deg, #8e1027, #ef334d);
+  box-shadow: 0 0 12px rgba(239, 51, 77, .45);
+  animation: yk-loading-sweep 1.3s ease-in-out infinite alternate;
+}
+
+.yk-app-loading__status {
+  margin: 12px 0 0;
+  color: #888084;
+  font-size: 11px;
+  letter-spacing: .035em;
+}
+
+@keyframes yk-loading-sweep {
+  from { transform: translateX(0); }
+  to { transform: translateX(164%); }
+}
+
+@keyframes yk-loading-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yk-app-loading__content { animation: none; }
+  .yk-app-loading__progress span { animation: none; transform: translateX(80%); }
+}

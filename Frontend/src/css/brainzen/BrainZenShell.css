@@ -1,0 +1,1548 @@
+/* --------------------------------------------------------------------------
+   BrainZen application shell — scoped to the signed-in workspace only.
+   Landing and authentication page styles remain unchanged.
+   -------------------------------------------------------------------------- */
+
+.bz-app-shell {
+  --bz-bg: #08090a;
+  --bz-panel: #0c0d0f;
+  --bz-panel-raised: #111214;
+  --bz-line: #242529;
+  --bz-line-soft: rgba(232, 228, 224, 0.12);
+  --bz-text: #f1eeeb;
+  --bz-muted: #a5a5ac;
+  --bz-subtle: #767881;
+  --bz-red: #d20a31;
+  --bz-red-bright: #f12649;
+
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: clip;
+  background: var(--bz-bg);
+  color: var(--bz-text);
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.bz-app-shell *,
+.bz-app-shell *::before,
+.bz-app-shell *::after {
+  box-sizing: border-box;
+}
+
+.bz-app-shell button,
+.bz-app-shell input {
+  font: inherit;
+}
+
+.bz-app-shell button:focus-visible,
+.bz-app-shell input:focus-visible,
+.bz-app-shell a:focus-visible {
+  outline: 2px solid var(--bz-red-bright);
+  outline-offset: 3px;
+}
+
+.bz-app-shell ::selection {
+  color: #fff;
+  background: #97142d;
+}
+
+/* Sidebar */
+
+.bz-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  width: 252px;
+  height: 100vh;
+  min-height: 560px;
+  padding: 25px 0 20px;
+  overflow: hidden;
+  border-right: 1px solid #222326;
+  background:
+    radial-gradient(ellipse at 0 0, rgba(111, 13, 30, 0.1), transparent 42%),
+    linear-gradient(180deg, #090a0b 0%, #08090a 100%);
+}
+
+.bz-sidebar-brand {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  grid-template-rows: 42px auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 8px;
+  margin: 0 25px 28px 30px;
+  color: var(--bz-text);
+  text-decoration: none;
+}
+
+.bz-sidebar-logo {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.bz-sidebar-brand-word {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-size: 27px;
+  font-weight: 400;
+  letter-spacing: 0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.bz-sidebar-brand-caption {
+  grid-column: 2;
+  grid-row: 2;
+  color: #aaa7ab;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+}
+
+.bz-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+.bz-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: calc(100% - 12px);
+  min-height: 58px;
+  margin-right: 12px;
+  padding: 0 20px 0 30px;
+  border: 0;
+  border-radius: 0 11px 11px 0;
+  background: transparent;
+  color: #c6c5cb;
+  text-align: left;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.bz-nav-item>svg {
+  flex: 0 0 23px;
+  color: #e4e2e4;
+}
+
+.bz-nav-label {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bz-nav-item:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.045);
+  color: #fff;
+}
+
+.bz-nav-item.is-active {
+  background: linear-gradient(90deg, rgba(181, 8, 38, 0.29), rgba(74, 8, 20, 0.27));
+  color: #fff;
+}
+
+.bz-nav-item.is-active::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 8px;
+  background: var(--bz-red);
+  content: "";
+}
+
+.bz-nav-item.is-active>svg {
+  color: #f5f0f1;
+}
+
+.bz-nav-item.is-unavailable {
+  cursor: not-allowed;
+}
+
+.bz-nav-item.is-unavailable>svg,
+.bz-nav-item.is-unavailable .bz-nav-label {
+  color: #a9a8ae;
+}
+
+.bz-nav-badge {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 3px 10px;
+  border: 1px solid #333438;
+  border-radius: 999px;
+  background: #151619;
+  color: #c8c8cd;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.bz-sidebar-divider {
+  height: 1px;
+  flex: 0 0 auto;
+  margin: 22px 22px 18px 25px;
+  background: #2c2d30;
+}
+
+.bz-sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: auto 20px 0 25px;
+  padding-top: 17px;
+  border-top: 1px solid #242529;
+}
+
+.bz-profile-avatar {
+  flex: 0 0 39px;
+  width: 39px;
+  height: 39px;
+  overflow: hidden;
+  border: 1px solid rgba(231, 227, 226, 0.55);
+  border-radius: 50%;
+  background: #17181a;
+}
+
+.bz-profile-avatar .cl-rootBox,
+.bz-profile-avatar .cl-userButtonBox,
+.bz-profile-avatar .cl-userButtonTrigger,
+.bz-profile-avatar .cl-avatarBox {
+  width: 100%;
+  height: 100%;
+}
+
+.bz-profile-avatar .cl-userButtonTrigger {
+  border-radius: 50%;
+}
+
+.bz-profile-avatar .cl-avatarBox {
+  border-radius: 50%;
+}
+
+.bz-profile-avatar img {
+  object-fit: cover;
+}
+
+.bz-profile-copy {
+  min-width: 0;
+}
+
+.bz-profile-name,
+.bz-profile-email {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bz-profile-name {
+  color: #f2f0ef;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.bz-profile-email {
+  margin-top: 2px;
+  color: #8f9097;
+  font-size: 10px;
+}
+
+/* Main column and topbar */
+
+.bz-app-main {
+  min-width: 0;
+  min-height: 100vh;
+  background: var(--bz-bg);
+}
+
+.bz-topbar {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 88px;
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(235, 230, 228, 0.1);
+  background: rgba(8, 9, 10, 0.94);
+  backdrop-filter: blur(12px);
+}
+
+.bz-topbar-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 482px;
+  height: 49px;
+  padding: 0 12px 0 15px;
+  border: 1px solid #292a2e;
+  border-radius: 9px;
+  background: linear-gradient(120deg, #111214, #0c0d0f);
+  color: #d8d7dc;
+}
+
+.bz-topbar-search>svg {
+  flex: 0 0 auto;
+  color: #e0dfe3;
+}
+
+.bz-topbar-search input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #dedde1;
+  font-size: 13px;
+}
+
+.bz-topbar-search input::placeholder {
+  color: #b0afb6;
+  opacity: 1;
+}
+
+.bz-topbar-search input:disabled {
+  cursor: not-allowed;
+  -webkit-text-fill-color: #b0afb6;
+  opacity: 1;
+}
+
+.bz-search-shortcut {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.bz-search-shortcut kbd {
+  display: inline-grid;
+  min-width: 26px;
+  height: 27px;
+  place-items: center;
+  padding: 0 5px;
+  border: 1px solid #2b2c30;
+  border-radius: 6px;
+  background: #17181a;
+  color: #d2d0d5;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.bz-topbar-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.bz-toolbar-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 49px;
+  padding: 0 16px;
+  border: 1px solid #27282c;
+  border-radius: 9px;
+  background: #0b0c0e;
+  color: #f1eff1;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.bz-toolbar-control:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.bz-toolbar-control:disabled>svg {
+  color: #b8b7bd;
+}
+
+.bz-toolbar-sort {
+  gap: 11px;
+  padding-inline: 14px;
+}
+
+.bz-save-content-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 49px;
+  margin-left: auto;
+  padding: 0 21px;
+  border: 1px solid #d20a31;
+  border-radius: 9px;
+  background: linear-gradient(110deg, #d30a32, #b90027);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.bz-save-content-button:hover {
+  transform: translateY(-1px);
+  border-color: #f52a4d;
+  background: linear-gradient(110deg, #ec1740, #ca002c);
+}
+
+.bz-main {
+  min-width: 0;
+  padding: 0 0 32px;
+}
+
+/* Existing functional forms remain in place until their later extraction block. */
+
+.bz-legacy-workspace {
+  width: min(1240px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 24px 0 70px;
+  color: var(--bz-text);
+}
+
+.bz-legacy-workspace .content-form-card {
+  scroll-margin-top: 106px;
+  margin: 0 0 18px;
+  padding: 27px 28px;
+  border: 1px solid #242529;
+  border-radius: 12px;
+  background: linear-gradient(140deg, #0d0e10, #0a0b0c);
+  color: var(--bz-text);
+  box-shadow: none;
+}
+
+.bz-legacy-workspace .section-heading {
+  margin-bottom: 24px;
+}
+
+.bz-legacy-workspace .section-heading h2,
+.bz-legacy-workspace .section-heading h3,
+.bz-legacy-workspace .content-form-card h4 {
+  color: #f0edef;
+}
+
+.bz-legacy-workspace .eyebrow {
+  color: #f02a4b;
+}
+
+.bz-legacy-workspace .section-icon {
+  border: 1px solid rgba(211, 10, 49, 0.34);
+  border-radius: 9px;
+  background: rgba(140, 10, 33, 0.14);
+  color: #f12649;
+}
+
+.bz-legacy-workspace .form-field label {
+  color: #d2d0d5;
+}
+
+.bz-legacy-workspace .form-field input,
+.bz-legacy-workspace .form-field select,
+.bz-legacy-workspace .form-field textarea {
+  border-color: #303136;
+  border-radius: 8px;
+  background: #111214;
+  color: #f2eff1;
+}
+
+.bz-legacy-workspace .form-field input::placeholder,
+.bz-legacy-workspace .form-field textarea::placeholder {
+  color: #777982;
+}
+
+.bz-legacy-workspace .form-field input:focus,
+.bz-legacy-workspace .form-field select:focus,
+.bz-legacy-workspace .form-field textarea:focus {
+  border-color: #a71635;
+  box-shadow: 0 0 0 3px rgba(204, 13, 49, 0.12);
+}
+
+.bz-legacy-workspace .field-help,
+.bz-legacy-workspace .optional-label,
+.bz-legacy-workspace .embedding-details {
+  color: #96969e;
+}
+
+.bz-legacy-workspace .primary-button {
+  border: 1px solid #d20a31;
+  border-radius: 8px;
+  background: #c90930;
+  color: #fff;
+}
+
+.bz-legacy-workspace .primary-button:hover:not(:disabled) {
+  background: #e1173d;
+}
+
+.bz-legacy-workspace .feedback-message.feedback-error {
+  color: #ff687e;
+}
+
+.bz-legacy-workspace .feedback-message.feedback-success {
+  color: #85dfad;
+}
+
+.bz-legacy-workspace .saved-content-item {
+  border-color: #27282c;
+  border-radius: 10px;
+  background: #0d0e10;
+  color: var(--bz-text);
+}
+
+.bz-legacy-workspace .saved-content-details h3 {
+  color: #f0edef;
+}
+
+.bz-legacy-workspace .saved-content-details p {
+  color: #a1a1a9;
+}
+
+.bz-legacy-workspace .saved-content-details a {
+  color: #f04a65;
+}
+
+.bz-legacy-workspace .edit-actions>button:not(.primary-button) {
+  border: 1px solid #38393e;
+  border-radius: 8px;
+  background: #141518;
+  color: #e5e2e5;
+  padding: 10px 14px;
+}
+
+.bz-reminders-workspace .content-form-card {
+  max-width: 100%;
+}
+
+/* Hero artwork uses the existing project asset; no new image is introduced. */
+
+.bz-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 222px;
+  margin: 0;
+  padding: 24px 38px 27px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(235, 230, 228, 0.08);
+  background-color: #08090a;
+  background-image:
+    linear-gradient(90deg, rgba(5, 5, 6, 0.98) 0%, rgba(5, 5, 6, 0.9) 24%, rgba(5, 5, 6, 0.35) 53%, rgba(5, 5, 6, 0.02) 78%, rgba(5, 5, 6, 0.12) 100%),
+    linear-gradient(0deg, rgba(8, 9, 10, 0.4), transparent 48%, rgba(8, 9, 10, 0.12)),
+    url('/assets/brainzen/OURBRAINZENHEROSECTION.png');
+  background-position: center, center, center 54%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.bz-hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  min-width: 0;
+}
+
+.bz-hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 9px;
+  color: #f0edef;
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0.05em;
+}
+
+.bz-hero-kicker>span {
+  display: block;
+  width: 33px;
+  height: 2px;
+  background: var(--bz-red-bright);
+}
+
+.bz-hero h1 {
+  margin: 0;
+  color: #f4f0ee;
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 3.2vw, 45px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.bz-hero h1 em {
+  color: #f12649;
+  font-style: normal;
+}
+
+.bz-hero-description {
+  max-width: 620px;
+  margin: 13px 0 0;
+  color: #c0bdc4;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Tablet */
+
+@media (max-width: 1240px) {
+  .bz-app-shell {
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+
+  .bz-sidebar {
+    width: 232px;
+  }
+
+  .bz-sidebar-brand {
+    margin-left: 22px;
+    margin-right: 18px;
+  }
+
+  .bz-nav-item {
+    padding-left: 24px;
+  }
+
+  .bz-topbar {
+    flex-wrap: wrap;
+    min-height: 88px;
+    padding: 14px 18px;
+  }
+
+  .bz-topbar-search {
+    max-width: none;
+    flex-basis: 280px;
+  }
+
+  .bz-save-content-button {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 980px) {
+  .bz-app-shell {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .bz-sidebar {
+    width: 76px;
+    padding-top: 20px;
+  }
+
+  .bz-sidebar-brand {
+    display: flex;
+    justify-content: center;
+    margin: 0 auto 28px;
+  }
+
+  .bz-sidebar-logo {
+    width: 38px;
+    height: 38px;
+  }
+
+  .bz-sidebar-brand-word,
+  .bz-sidebar-brand-caption,
+  .bz-nav-label,
+  .bz-nav-badge,
+  .bz-profile-copy {
+    display: none;
+  }
+
+  .bz-nav-item {
+    justify-content: center;
+    gap: 0;
+    width: 64px;
+    min-height: 54px;
+    margin: 0 auto;
+    padding: 0;
+    border-radius: 9px;
+  }
+
+  .bz-nav-item.is-active::before {
+    width: 4px;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .bz-sidebar-divider {
+    margin-inline: 14px;
+  }
+
+  .bz-sidebar-profile {
+    justify-content: center;
+    margin: auto 10px 0;
+  }
+
+  .bz-topbar {
+    gap: 10px;
+  }
+
+  .bz-topbar-filters {
+    gap: 7px;
+  }
+
+  .bz-toolbar-control {
+    padding-inline: 12px;
+  }
+
+  .bz-hero {
+    min-height: 218px;
+    padding-inline: 28px;
+    background-position: center, center, 59% center;
+  }
+
+  .bz-hero h1 {
+    font-size: clamp(30px, 4.2vw, 41px);
+  }
+}
+
+@media (max-width: 700px) {
+  .bz-topbar {
+    position: relative;
+    align-items: stretch;
+    padding: 12px;
+  }
+
+  .bz-topbar-search {
+    flex: 1 1 100%;
+    height: 46px;
+  }
+
+  .bz-topbar-filters {
+    flex: 1 1 auto;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+
+  .bz-toolbar-control {
+    min-height: 43px;
+    padding-inline: 11px;
+    font-size: 12px;
+  }
+
+  .bz-toolbar-sort {
+    gap: 7px;
+  }
+
+  .bz-save-content-button {
+    min-height: 43px;
+    padding-inline: 13px;
+    font-size: 12px;
+  }
+
+  .bz-save-content-button>svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .bz-hero {
+    min-height: 220px;
+    padding: 23px 20px;
+    background-image:
+      linear-gradient(90deg, rgba(5, 5, 6, 0.97), rgba(5, 5, 6, 0.8) 52%, rgba(5, 5, 6, 0.3)),
+      linear-gradient(0deg, rgba(8, 9, 10, 0.35), transparent),
+      url('/assets/landing/hero-background.png');
+    background-position: center, center, 63% center;
+  }
+
+  .bz-hero h1 {
+    font-size: clamp(29px, 6vw, 38px);
+  }
+
+  .bz-hero-description {
+    max-width: 420px;
+    font-size: 12px;
+  }
+
+  .bz-hero-desktop-break {
+    display: none;
+  }
+
+  .bz-legacy-workspace {
+    width: calc(100% - 24px);
+    padding-top: 14px;
+  }
+
+  .bz-legacy-workspace .content-form-card {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .bz-app-shell {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .bz-sidebar {
+    width: 58px;
+    padding-top: 13px;
+  }
+
+  .bz-sidebar-logo {
+    width: 31px;
+    height: 31px;
+  }
+
+  .bz-nav-item {
+    width: 50px;
+    min-height: 48px;
+  }
+
+  .bz-nav-item>svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .bz-topbar {
+    padding: 10px;
+  }
+
+  .bz-search-shortcut kbd {
+    min-width: 22px;
+    height: 24px;
+  }
+
+  .bz-save-content-button {
+    gap: 6px;
+    padding-inline: 9px;
+  }
+
+  .bz-save-content-button span {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .bz-app-shell *,
+  .bz-app-shell *::before,
+  .bz-app-shell *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+.bz-app-shell {
+  grid-template-columns: 224px minmax(0, 1fr);
+}
+
+.bz-sidebar {
+  width: 224px;
+  padding: 18px 0 14px;
+}
+
+.bz-sidebar-brand {
+  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-rows: 36px auto;
+  column-gap: 9px;
+  row-gap: 5px;
+  margin: 0 16px 20px 22px;
+}
+
+.bz-sidebar-logo {
+  width: 36px;
+  height: 36px;
+}
+
+.bz-sidebar-brand-word {
+  font-size: 23px;
+}
+
+.bz-sidebar-brand-caption {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+.bz-sidebar-nav {
+  gap: 3px;
+}
+
+.bz-nav-item {
+  width: calc(100% - 8px);
+  min-height: 49px;
+  margin-right: 8px;
+  padding: 0 14px 0 22px;
+  gap: 11px;
+}
+
+.bz-nav-item>svg {
+  flex-basis: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.bz-nav-item.is-active::before {
+  width: 5px;
+}
+
+.bz-nav-label {
+  font-size: 13px;
+}
+
+.bz-nav-badge {
+  padding: 2px 8px;
+  font-size: 10px;
+}
+
+.bz-sidebar-divider {
+  margin: 16px 18px 14px 20px;
+}
+
+.bz-sidebar-profile {
+  gap: 9px;
+  margin-right: 14px;
+  margin-left: 16px;
+  padding-top: 12px;
+}
+
+.bz-profile-avatar {
+  flex-basis: 34px;
+  width: 34px;
+  height: 34px;
+}
+
+.bz-profile-name {
+  font-size: 12px;
+}
+
+.bz-profile-email {
+  font-size: 9px;
+}
+
+/* Compact top toolbar */
+
+.bz-topbar {
+  min-height: 70px;
+  padding: 11px 18px;
+  gap: 9px;
+}
+
+.bz-topbar-search {
+  height: 42px;
+  gap: 9px;
+}
+
+.bz-search-shortcut kbd {
+  min-width: 23px;
+  height: 24px;
+  font-size: 10px;
+}
+
+.bz-topbar-filters {
+  gap: 7px;
+}
+
+.bz-toolbar-control {
+  min-height: 42px;
+  padding: 0 12px;
+  gap: 7px;
+  font-size: 12px;
+}
+
+.bz-toolbar-sort {
+  gap: 8px;
+  padding-inline: 11px;
+}
+
+.bz-save-content-button {
+  min-height: 42px;
+  padding: 0 16px;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.bz-save-content-button>svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Shorter hero, preserving the custom BrainZen artwork */
+
+.bz-hero {
+  min-height: 172px;
+  padding: 14px 30px 16px;
+}
+
+.bz-hero-kicker {
+  margin-bottom: 6px;
+  font-size: 11px;
+  gap: 8px;
+}
+
+.bz-hero-kicker>span {
+  width: 28px;
+}
+
+.bz-hero h1 {
+  font-size: clamp(30px, 2.55vw, 37px);
+  line-height: 1.02;
+}
+
+.bz-hero-description {
+  max-width: 570px;
+  margin-top: 9px;
+  font-size: 13px;
+  line-height: 1.43;
+}
+
+/* Keep the existing save/edit forms visually compact */
+
+.bz-legacy-workspace {
+  padding-top: 18px;
+  padding-bottom: 44px;
+}
+
+.bz-legacy-workspace .content-form-card {
+  padding: 22px 24px;
+}
+
+.bz-legacy-workspace .section-heading {
+  margin-bottom: 18px;
+}
+
+/* Tablet: retain the compact dimensions */
+
+@media (max-width: 1240px) {
+  .bz-app-shell {
+    grid-template-columns: 224px minmax(0, 1fr);
+  }
+
+  .bz-sidebar {
+    width: 224px;
+  }
+
+  .bz-hero {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+}
+
+/* Narrower screens: collapse the sidebar to an icon rail */
+
+@media (max-width: 980px) {
+  .bz-app-shell {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .bz-sidebar {
+    width: 76px;
+    padding-top: 16px;
+  }
+
+  .bz-sidebar-brand {
+    display: flex;
+    justify-content: center;
+    margin: 0 auto 20px;
+  }
+
+  .bz-sidebar-logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .bz-sidebar-brand-word,
+  .bz-sidebar-brand-caption,
+  .bz-nav-label,
+  .bz-nav-badge,
+  .bz-profile-copy {
+    display: none;
+  }
+
+  .bz-nav-item {
+    justify-content: center;
+    width: 62px;
+    min-height: 47px;
+    margin: 0 auto;
+    padding: 0;
+    gap: 0;
+    border-radius: 9px;
+  }
+
+  .bz-nav-item.is-active::before {
+    width: 4px;
+  }
+
+  .bz-sidebar-divider {
+    margin-inline: 12px;
+  }
+
+  .bz-sidebar-profile {
+    justify-content: center;
+    margin: auto 8px 0;
+  }
+
+  .bz-topbar {
+    min-height: 66px;
+    padding: 10px 14px;
+  }
+
+  .bz-hero {
+    min-height: 166px;
+    padding: 14px 22px;
+  }
+
+  .bz-hero h1 {
+    font-size: clamp(29px, 3.5vw, 36px);
+  }
+}
+
+/* Mobile: preserve the separate BrainZen hero image */
+
+@media (max-width: 700px) {
+  .bz-topbar {
+    position: relative;
+    align-items: stretch;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .bz-topbar-search {
+    flex: 1 1 100%;
+    height: 40px;
+  }
+
+  .bz-topbar-filters {
+    flex: 1 1 auto;
+    overflow-x: auto;
+    gap: 6px;
+  }
+
+  .bz-toolbar-control {
+    min-height: 38px;
+    padding-inline: 10px;
+    font-size: 11px;
+  }
+
+  .bz-save-content-button {
+    min-height: 38px;
+    padding-inline: 11px;
+    font-size: 12px;
+  }
+
+  .bz-hero {
+    min-height: 160px;
+    padding: 15px 16px;
+    background-image:
+      linear-gradient(90deg,
+        rgba(5, 5, 6, 0.96),
+        rgba(5, 5, 6, 0.76) 58%,
+        rgba(5, 5, 6, 0.34)),
+      linear-gradient(0deg,
+        rgba(8, 9, 10, 0.35),
+        transparent),
+      url('/assets/brainzen/OURBRAINZENHEROSECTION.png');
+    background-position: center, center, 63% center;
+  }
+
+  .bz-hero h1 {
+    font-size: clamp(27px, 5.5vw, 34px);
+  }
+
+  .bz-hero-description {
+    max-width: 400px;
+    font-size: 12px;
+  }
+
+  .bz-hero-desktop-break {
+    display: none;
+  }
+
+  .bz-legacy-workspace {
+    width: calc(100% - 24px);
+    padding-top: 12px;
+  }
+
+  .bz-legacy-workspace .content-form-card {
+    padding: 18px 15px;
+  }
+}
+
+/* Small phones */
+
+@media (max-width: 420px) {
+  .bz-app-shell {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .bz-sidebar {
+    width: 58px;
+    padding-top: 12px;
+  }
+
+  .bz-sidebar-logo {
+    width: 30px;
+    height: 30px;
+  }
+
+  .bz-nav-item {
+    width: 48px;
+    min-height: 44px;
+  }
+
+  .bz-topbar {
+    padding: 8px;
+  }
+
+  .bz-save-content-button {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+
+  .bz-hero {
+    padding: 14px 12px;
+  }
+}
+
+
+.bz-hero {
+  min-height: 172px;
+  padding: 0;
+  align-items: stretch;
+  border-bottom: none;
+}
+
+/* Let the text container occupy the hero's available height. */
+.bz-hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  align-self: stretch;
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+
+  box-sizing: border-box;
+  padding: 12px 30px;
+}
+
+/* Remove the additional bottom fade completely. */
+.bz-hero::after {
+  content: none;
+  display: none;
+}
+
+/* Tablet */
+@media (max-width: 980px) {
+  .bz-hero {
+    min-height: 166px;
+    padding: 0;
+  }
+
+  .bz-hero-copy {
+    padding: 12px 22px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .bz-hero {
+    min-height: 160px;
+    padding: 0;
+  }
+
+  .bz-hero-copy {
+    padding: 12px 16px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 420px) {
+  .bz-hero-copy {
+    padding: 12px;
+  }
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  background: #08090a;
+}
+
+/* Lock the application to the visible browser viewport. */
+.bz-app-shell {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #08090a;
+}
+
+/* Keep the sidebar stationary for the whole session. */
+.bz-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: #34353a #08090a;
+}
+
+/* The right-hand column fills the viewport without scrolling itself. */
+.bz-app-main {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+  background: #08090a;
+}
+
+/* Keep the complete toolbar visible above the scrolling content. */
+.bz-app-main>.bz-topbar {
+  position: relative;
+  top: auto;
+  z-index: 50;
+
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+/* Only this region scrolls vertically. */
+.bz-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+
+  overflow-x: clip;
+  overflow-y: auto;
+
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #34353a #08090a;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Dark, unobtrusive scrollbars in Chromium-based browsers. */
+.bz-main::-webkit-scrollbar,
+.bz-sidebar::-webkit-scrollbar {
+  width: 9px;
+}
+
+.bz-main::-webkit-scrollbar-track,
+.bz-sidebar::-webkit-scrollbar-track {
+  background: #08090a;
+}
+
+.bz-main::-webkit-scrollbar-thumb,
+.bz-sidebar::-webkit-scrollbar-thumb {
+  border: 2px solid #08090a;
+  border-radius: 999px;
+  background: #34353a;
+}
+
+.bz-main::-webkit-scrollbar-thumb:hover,
+.bz-sidebar::-webkit-scrollbar-thumb:hover {
+  background: #505158;
+}
+
+html:has(.bz-app-shell),
+body:has(.bz-app-shell) {
+  background: #08090a !important;
+  overflow: hidden !important;
+}
+
+html:has(.bz-app-shell) {
+  width: 100%;
+  height: 100%;
+}
+
+body:has(.bz-app-shell) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+}
+
+body:has(.bz-app-shell) #root {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #08090a;
+}
+
+/* Fill the viewport exactly; don't let the document scroll. */
+.bz-app-shell {
+  position: fixed;
+  inset: 0;
+
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+
+  overflow: hidden;
+  background: #08090a;
+}
+
+/* Keep both application columns constrained to the viewport. */
+.bz-sidebar,
+.bz-app-main {
+  height: 100%;
+  min-height: 0;
+}
+
+/* All vertical scrolling happens inside the main content area. */
+.bz-main {
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  background: #08090a;
+  scrollbar-color: #34353a #08090a;
+  scrollbar-width: thin;
+}
+
+/* Chromium / Edge scrollbar appearance. */
+.bz-main::-webkit-scrollbar,
+.bz-sidebar::-webkit-scrollbar {
+  width: 9px;
+}
+
+.bz-main::-webkit-scrollbar-track,
+.bz-sidebar::-webkit-scrollbar-track {
+  background: #08090a;
+}
+
+.bz-main::-webkit-scrollbar-thumb,
+.bz-sidebar::-webkit-scrollbar-thumb {
+  border: 2px solid #08090a;
+  border-radius: 999px;
+  background: #34353a;
+}
+
+/* Share Brain is a secondary toolbar action beside the primary Save Content CTA. */
+.bz-topbar-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.bz-share-brain-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid #463039;
+  border-radius: 9px;
+  background: linear-gradient(120deg, #111214, #0c0d0f);
+  color: #f2eef1;
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.bz-share-brain-button>svg {
+  color: #f12649;
+  flex: 0 0 auto;
+}
+
+.bz-share-brain-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #8a3043;
+  background: #171013;
+}
+
+.bz-share-brain-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.bz-topbar-actions .bz-save-content-button {
+  margin-left: 0;
+}
+
+@media (max-width: 700px) {
+  .bz-topbar-actions {
+    gap: 7px;
+  }
+
+  .bz-share-brain-button {
+    min-height: 38px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+
+  .bz-share-brain-button>svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+@media (max-width: 420px) {
+  .bz-topbar-actions {
+    gap: 5px;
+  }
+
+  .bz-share-brain-button {
+    gap: 5px;
+    padding-inline: 7px;
+    font-size: 11px;
+  }
+}

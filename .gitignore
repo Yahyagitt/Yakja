@@ -1,0 +1,58 @@
+*.tsbuildinfo
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies and build output
+node_modules
+dist
+dist-ssr
+*.local
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+
+# Private learning notes — keep locally, never commit
+/learningReference.txt
+/Mental_model_for_BACKEND.txt
+/notes.txt
+/vectorNotes.txt
+
+# Generated Repomix snapshots
+*repomix-output*.xml
+
+# Environment files and credentials
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# TypeScript build metadata
+*.tsbuildinfo
+
+# Local-only tests and database migration utilities
+/Backend/src/tests/
+/Backend/src/scripts/
+
+# Local-only frontend tests
+/Frontend/src/utils/formatRelativeDate.test.ts

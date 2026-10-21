@@ -1,0 +1,121 @@
+/* One-way tag expansion: the +N control disappears after the full tag list is shown. */
+.bz-content-tags>.bz-content-tag-more {
+    appearance: none;
+    font: inherit;
+    cursor: pointer;
+    user-select: none;
+}
+
+.bz-content-tags>.bz-content-tag-more:hover {
+    border-color: #55515a;
+    color: #fff;
+}
+
+.bz-content-tags>.bz-content-tag-more:focus-visible,
+.yk-details-tags>.yk-details-tag-more:focus-visible,
+.yk-search-shared-card-tags>.yk-search-shared-card-tags-more:focus-visible {
+    outline: 2px solid #ff526d;
+    outline-offset: 3px;
+}
+
+/* An expanded list row may use multiple lines for all its tags. */
+.bz-content-row-tags:has(.bz-content-tags.is-expanded) {
+    overflow: visible;
+    align-self: stretch;
+}
+
+.bz-content-row-tags .bz-content-tags.is-expanded {
+    flex-wrap: wrap;
+    overflow: visible;
+    align-items: flex-start;
+}
+
+.bz-content-row-tags .bz-content-tags.is-expanded>.bz-content-tag {
+    flex: 0 1 auto;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+}
+
+.bz-content-row:has(.bz-content-tags.is-expanded) {
+    align-items: start;
+}
+
+/* The +N pill in BrainZen's details dialog uses one border, not nested boxes. */
+.yk-details-tags>.yk-details-tag-more {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 11px;
+    border: 1px solid #28272c;
+    border-radius: 7px;
+    background: #111214;
+    color: #ebe6eb;
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.yk-details-tags>.yk-details-tag-more:hover {
+    border-color: #55515a;
+    color: #fff;
+}
+
+/* +N on shared-resource cards matches the existing tag pills. */
+.yk-search-shared-card-tags>.yk-search-shared-card-tags-more {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 5px 8px;
+    border: 1px solid #2d2e33;
+    border-radius: 6px;
+    background: #111214;
+    color: #cfccd1;
+    font: inherit;
+    font-size: 11px;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.yk-search-shared-card-tags>.yk-search-shared-card-tags-more:hover {
+    border-color: #55515a;
+    color: #fff;
+}
+
+/* Description expansion controls are shared by the existing detail dialogs. */
+.yk-expandable-description {
+    min-width: 0;
+}
+
+.yk-expandable-description-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    margin-top: 5px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #ff526d;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.yk-expandable-description-toggle:hover {
+    color: #ff9eac;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.yk-expandable-description-toggle:focus-visible {
+    border-radius: 3px;
+    outline: 2px solid #ff526d;
+    outline-offset: 3px;
+}

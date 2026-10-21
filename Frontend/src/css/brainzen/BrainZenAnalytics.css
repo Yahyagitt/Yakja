@@ -1,0 +1,430 @@
+/* ==========================================================
+   BrainZen Analytics
+   Compact dashboard panel with red-accented category bars.
+   This stylesheet does not alter the hero or the sidebar.
+   ========================================================== */
+
+.bz-analytics {
+  --bz-analytics-red: #f12649;
+  --bz-analytics-muted: #a5a5ac;
+  --bz-analytics-line: #242529;
+
+  display: grid;
+  grid-template-columns:
+    minmax(235px, 0.78fr)
+    minmax(0, 2fr);
+  align-items: stretch;
+  gap: 24px;
+
+  margin: 16px 20px 0;
+  padding: 14px 22px;
+
+  border: 1px solid var(--bz-analytics-line);
+  border-radius: 12px;
+
+  background:
+    linear-gradient(
+      120deg,
+      rgba(16, 17, 19, 0.86),
+      rgba(10, 11, 12, 0.96)
+    );
+
+  color: #f1eeeb;
+  overflow: visible;
+  min-width: 0;
+}
+
+/* Total saved */
+
+.bz-analytics-total {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  min-width: 0;
+  padding: 6px 22px 6px 4px;
+
+  border-right: 1px solid #303136;
+}
+
+.bz-analytics-total-icon {
+  display: grid;
+  place-items: center;
+
+  flex: 0 0 76px;
+  width: 76px;
+  height: 84px;
+
+  border: 1px solid rgba(210, 10, 49, 0.38);
+  border-radius: 10px;
+
+  background: rgba(130, 8, 32, 0.1);
+  color: var(--bz-analytics-red);
+}
+
+.bz-analytics-total-copy {
+  min-width: 0;
+}
+
+.bz-analytics-total-label,
+.bz-analytics-total-number,
+.bz-analytics-total-caption {
+  margin: 0;
+}
+
+.bz-analytics-total-label {
+  color: var(--bz-analytics-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.bz-analytics-total-number {
+  margin-top: 2px;
+
+  color: #f7f4f2;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 42px;
+  font-weight: 400;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.bz-analytics-total-caption {
+  margin-top: 4px;
+
+  color: #c3c0c4;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Category distribution */
+
+.bz-analytics-distribution {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  min-width: 0;
+}
+
+.bz-analytics-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-bottom: 7px;
+}
+
+.bz-analytics-heading-row h2 {
+  margin: 0;
+
+  color: #f2eff1;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.bz-analytics-status {
+  color: var(--bz-analytics-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.bz-analytics-status-error {
+  color: #ff8295;
+}
+
+.bz-analytics-category-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  min-width: 0;
+}
+
+.bz-analytics-category-column {
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+/* Individual category row */
+
+.bz-analytics-row {
+  display: grid;
+  grid-template-columns:
+    20px
+    minmax(66px, auto)
+    minmax(36px, 1fr)
+    25px;
+  align-items: center;
+  gap: 9px;
+
+  min-width: 0;
+  min-height: 25px;
+
+  color: #f0edef;
+}
+
+.bz-analytics-row > svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  color: #f0edef;
+}
+
+.bz-analytics-label-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  min-width: 0;
+}
+
+.bz-analytics-category-label {
+  color: #e9e6e8;
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* Bars */
+
+.bz-analytics-track {
+  position: relative;
+  width: 100%;
+  height: 8px;
+
+  border-radius: 999px;
+  background: #202124;
+  overflow: hidden;
+}
+
+.bz-analytics-bar {
+  height: 100%;
+  min-width: 0;
+
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #d20a31,
+    #f12649
+  );
+
+  transition: width 220ms ease;
+}
+
+.bz-analytics-count {
+  color: #e9e6e8;
+  font-size: 11px;
+  line-height: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible information disclosure for Other */
+
+.bz-analytics-info {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.bz-analytics-info > summary {
+  display: grid;
+  place-items: center;
+
+  width: 15px;
+  height: 15px;
+
+  border: 1px solid #666870;
+  border-radius: 50%;
+
+  color: #b6b5bc;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+
+  list-style: none;
+}
+
+.bz-analytics-info > summary::-webkit-details-marker {
+  display: none;
+}
+
+.bz-analytics-info > summary::marker {
+  content: "";
+}
+
+.bz-analytics-info > summary:hover,
+.bz-analytics-info > summary:focus-visible {
+  border-color: var(--bz-analytics-red);
+  color: #fff;
+  outline-color: var(--bz-analytics-red);
+}
+
+.bz-analytics-tooltip {
+  position: absolute;
+  z-index: 30;
+  right: -10px;
+  bottom: calc(100% + 9px);
+
+  width: min(275px, 72vw);
+  padding: 10px 12px;
+
+  border: 1px solid #3a3b41;
+  border-radius: 8px;
+
+  background: #111214;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+
+  color: #e8e5e8;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.55;
+
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+
+  transition:
+    opacity 120ms ease,
+    visibility 120ms ease;
+}
+
+.bz-analytics-info:hover .bz-analytics-tooltip,
+.bz-analytics-info:focus-within .bz-analytics-tooltip,
+.bz-analytics-info[open] .bz-analytics-tooltip {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Medium screens */
+
+@media (max-width: 1100px) {
+  .bz-analytics {
+    grid-template-columns:
+      minmax(210px, 0.7fr)
+      minmax(0, 1.8fr);
+    gap: 18px;
+    padding-inline: 16px;
+  }
+
+  .bz-analytics-total {
+    gap: 12px;
+    padding-right: 16px;
+  }
+
+  .bz-analytics-total-icon {
+    flex-basis: 64px;
+    width: 64px;
+    height: 76px;
+  }
+
+  .bz-analytics-total-number {
+    font-size: 36px;
+  }
+
+  .bz-analytics-category-columns {
+    column-gap: 14px;
+  }
+
+  .bz-analytics-row {
+    grid-template-columns:
+      18px
+      minmax(58px, auto)
+      minmax(24px, 1fr)
+      22px;
+    gap: 6px;
+  }
+
+  .bz-analytics-row > svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Smaller screens: stack the total above the categories */
+
+@media (max-width: 900px) {
+  .bz-analytics {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+
+    margin: 12px 14px 0;
+    padding: 14px 16px;
+  }
+
+  .bz-analytics-total {
+    gap: 14px;
+    padding: 0 0 13px;
+
+    border-right: 0;
+    border-bottom: 1px solid #303136;
+  }
+
+  .bz-analytics-total-icon {
+    flex-basis: 60px;
+    width: 60px;
+    height: 64px;
+  }
+
+  .bz-analytics-total-number {
+    font-size: 34px;
+  }
+
+  .bz-analytics-category-columns {
+    column-gap: 20px;
+  }
+}
+
+/* Phones */
+
+@media (max-width: 560px) {
+  .bz-analytics {
+    margin-inline: 10px;
+    padding: 13px 12px;
+  }
+
+  .bz-analytics-category-columns {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 7px;
+  }
+
+  .bz-analytics-row {
+    grid-template-columns:
+      20px
+      minmax(72px, auto)
+      minmax(40px, 1fr)
+      27px;
+    gap: 8px;
+  }
+
+  .bz-analytics-row > svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .bz-analytics-category-label {
+    font-size: 12px;
+  }
+
+  .bz-analytics-track {
+    height: 7px;
+  }
+}
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  .bz-analytics-bar,
+  .bz-analytics-tooltip {
+    transition: none;
+  }
+}
