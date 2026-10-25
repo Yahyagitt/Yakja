@@ -105,6 +105,37 @@ For authenticated application routes under `/api/v1`, requests pass through Cler
 
 The internal reminder-email endpoint is mounted separately and uses the `CRON_SECRET` bearer token rather than a user session.
 
+## Planned deployment architecture
+
+Yakja is planned to use **Vercel for the frontend** and **Railway for the backend API and scheduled reminder worker**. MongoDB Atlas stores application data, Clerk provides authentication, and Gmail SMTP sends reminder emails. This is the target architecture; production services, URLs, environment variables, and the schedule still need to be configured and verified.
+
+```mermaid
+flowchart TD
+    Browser[User's browser] --> Frontend[Vercel frontend<br/>React + Vite static build]
+    Frontend -->|VITE_API_URL| Backend[Railway backend web service<br/>Express API]
+    Frontend --> Clerk[Clerk authentication]
+    Backend --> Mongo[(MongoDB Atlas)]
+    Backend --> ClerkAPI[Clerk API]
+    Cron[Railway Cron Job<br/>one-shot worker script] -->|HTTPS + CRON_SECRET| Internal[Protected reminder endpoint]
+    Internal --> ReminderService[Reminder email processor]
+    ReminderService --> Mongo
+    ReminderService --> ClerkAPI
+    ReminderService --> Gmail[Gmail SMTP]
+```
+
+The services have separate responsibilities:
+
+| Service | Responsibility | Key configuration |
+|---|---|---|
+| **Vercel frontend** | Serves the built React/Vite application from the `Frontend/` directory. | `VITE_API_URL` points to the public Railway backend origin; `VITE_CLERK_PUBLISHABLE_KEY` configures Clerk in the browser. The public frontend URL is used for the backend's `FRONTEND_ORIGIN` and `FRONTEND_URL` settings. |
+| **Railway backend** | Runs the Express API and connects to MongoDB Atlas. | Configure `MONGOOSE_URI`, `CLERK_SECRET_KEY`, `FRONTEND_ORIGIN`, `FRONTEND_URL`, `CRON_SECRET`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, and `GMAIL_FROM_NAME` in Railway's service variables. Railway supplies `PORT`. |
+| **Railway reminder Cron Job** | Runs one bounded worker invocation on a schedule, then exits. | Uses `npm run worker:reminders`. Set `REMINDER_WORKER_BACKEND_URL` to the public HTTPS origin of the Railway backend and set `CRON_SECRET` to the same value used by the backend. |
+| **External services** | Persist data, authenticate users, and deliver email. | MongoDB Atlas, Clerk, and Gmail SMTP must each be configured for the deployed environment. |
+
+The reminder worker does not connect directly to MongoDB. It sends an authenticated HTTPS request to the backend's internal reminder endpoint, and the backend processes the batch. Keep the worker's `CRON_SECRET` identical to the backend's value, and never put that secret in frontend variables or commit it to the repository.
+
+The local development instructions below are separate from this production topology. No Docker configuration or completed production deployment is included in this repository at present.
+
 ## Tech stack
 
 | Area | Technologies |
@@ -242,7 +273,7 @@ Notes:
 
 - `FRONTEND_ORIGIN` should be the frontend's origin only, with no API path. The backend defaults to `http://localhost:5173` when this variable is omitted.
 - Use the same `CRON_SECRET` for the backend and the scheduled worker. Never expose it to frontend code.
-- `REMINDER_WORKER_BACKEND_URL` is used by the one-shot worker script. Local HTTP is allowed only for localhost; deployed backends must use HTTPS.
+- `REMINDER_WORKER_BACKEND_URL` is used by the worker script. For local development, set it to `http://localhost:3000`. Local watch mode (`npm run worker:reminders:local`) only permits localhost and repeats approximately every five minutes; stop it with `Ctrl+C`. The one-shot command (`npm run worker:reminders`) is for a single batch, including scheduled production runs. Deployed backends must use HTTPS.
 - Gmail app passwords and Clerk secret keys are private credentials. Never add real values to Git, screenshots, public issues, or frontend environment variables.
 - If you are not testing reminder emails yet, you can configure the core API first and add the email variables before testing the worker.
 
@@ -298,7 +329,8 @@ Run commands from the corresponding folder.
 | `npm run dev` | Build TypeScript and start the API locally |
 | `npm run build` | Compile the backend into `Backend/dist/` |
 | `npm run start` | Run the compiled server |
-| `npm run worker:reminders` | Invoke one reminder-email batch against `REMINDER_WORKER_BACKEND_URL` |
+| `npm run worker:reminders` | Invoke one reminder-email batch against `REMINDER_WORKER_BACKEND_URL`, then exit; intended for scheduled production runs |
+| `npm run worker:reminders:local` | Run the worker immediately and then repeat approximately every five minutes until stopped with `Ctrl+C`; local development only. It can send real emails, so use a development database and test recipients you control. |
 
 ### Frontend
 

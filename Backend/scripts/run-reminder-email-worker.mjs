@@ -1,7 +1,9 @@
+
 import "dotenv/config";
 
 const REQUEST_TIMEOUT_MS = 12 * 60 * 1000;
 const WORKER_PATH = "/internal/cron/reminders/email";
+const WATCH_INTERVAL_MS = 5 * 60 * 1000;
 
 function getWorkerEndpoint(configuredBackendUrl) {
     let backendUrl;
@@ -16,7 +18,7 @@ function getWorkerEndpoint(configuredBackendUrl) {
 
     const isLocalHttp =
         backendUrl.protocol === "http:" &&
-        ["localhost", "127.0.0.1", "[::1]", "::1"].includes(
+        ["localhost", "127.0.0.1", "[::1]"].includes(
             backendUrl.hostname,
         );
 
@@ -106,23 +108,23 @@ async function main() {
         );
     }
 
-    console.log(JSON.stringify({
-        event: "reminder_email_batch_completed",
-        processed: payload.processed,
-        sent: payload.sent,
-        failed: payload.failed,
-    }));
+    console.log(
+        JSON.stringify({
+            event: "reminder_email_batch_completed",
+            processed: payload.processed,
+            sent: payload.sent,
+            failed: payload.failed,
+        }),
+    );
 
     if (payload.failed > 0) {
-        // Failed reminders are recorded by the API and may be retried
-        // by a later scheduled invocation.
         console.warn(
             `${payload.failed} reminder(s) reported a processing failure; inspect backend logs and reminder failureReason values.`,
         );
     }
 }
 
-main().catch((error) => {
+function logInvocationError(error) {
     const message =
         error instanceof Error
             ? error.message
@@ -132,6 +134,69 @@ main().catch((error) => {
         "Yakja reminder email worker invocation failed:",
         message,
     );
+}
 
-    process.exitCode = 1;
-});
+async function sleep(milliseconds) {
+    await new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+async function runWatchMode() {
+    const configuredBackendUrl =
+        process.env.REMINDER_WORKER_BACKEND_URL?.trim();
+
+    if (!configuredBackendUrl) {
+        throw new Error(
+            "REMINDER_WORKER_BACKEND_URL is not configured.",
+        );
+    }
+
+    // Watch mode is intended exclusively for local development.
+    // It must never repeatedly invoke a deployed production backend.
+    const backendUrl = new URL(configuredBackendUrl);
+
+    const isLocalHttp =
+        backendUrl.protocol === "http:" &&
+        ["localhost", "127.0.0.1", "[::1]"].includes(
+            backendUrl.hostname,
+        );
+
+    if (!isLocalHttp) {
+        throw new Error(
+            "Local watch mode only supports localhost. Set REMINDER_WORKER_BACKEND_URL to http://localhost:3000.",
+        );
+    }
+
+    // Also validate that the configured value contains only an origin.
+    getWorkerEndpoint(configuredBackendUrl);
+
+    console.log(
+        "Yakja local reminder worker started. " +
+        "It will run immediately, then wait five minutes after each invocation. " +
+        "Press Ctrl+C to stop.",
+    );
+
+    while (true) {
+        try {
+            await main();
+        } catch (error) {
+            // Keep local development running if one invocation fails.
+            logInvocationError(error);
+        }
+
+        // Wait after completion, so invocations never overlap.
+        await sleep(WATCH_INTERVAL_MS);
+    }
+}
+
+if (process.argv.includes("--watch")) {
+    runWatchMode().catch((error) => {
+        logInvocationError(error);
+        process.exitCode = 1;
+    });
+} else {
+    // Production scheduled jobs retain one-shot behavior.
+    main().catch((error) => {
+        logInvocationError(error);
+        process.exitCode = 1;
+    });
+}
