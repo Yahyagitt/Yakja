@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import '../css/LandingPage.css'
 
-const GITHUB_URL = 'https://github.com/Yahyagitt/brainzen'
+const GITHUB_URL = 'https://github.com/Yahyagitt/Yakja'
 const CONTACT_EMAIL = 'yahyamohd232@gmail.com'
 
 // Public profile links shown in the About section.
@@ -19,7 +19,7 @@ const faqs = [
     {
         question: 'What is Yakja?',
         answer:
-            "A personal space for saving and revisiting useful content. BrainZen is its knowledge experience: keep links and resources together, add your own context, and find them later.",
+            "A personal space for saving and revisiting useful content. Yakja is its knowledge experience: keep links and resources together, add your own context, and find them later.",
     },
     {
         question: 'How is it different from a folder or playlist?',
