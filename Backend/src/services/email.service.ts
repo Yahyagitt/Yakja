@@ -1,6 +1,3 @@
-
-import nodemailer from "nodemailer";
-
 interface SendEmailInput {
     to: string;
     subject: string;
@@ -9,83 +6,136 @@ interface SendEmailInput {
     idempotencyKey: string;
 }
 
+interface RelayResponse {
+    ok?: boolean;
+    duplicate?: boolean;
+    error?: string;
+}
+
+const GOOGLE_RELAY_REQUEST_TIMEOUT_MS = 30_000;
+
 export async function sendEmail({
     to,
     subject,
     text,
     html,
+    idempotencyKey,
 }: SendEmailInput): Promise<void> {
-    const gmailUser = process.env.GMAIL_USER?.trim();
-    const gmailAppPassword =
-        process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "");
+    const relayUrl =
+        process.env.GOOGLE_APPS_SCRIPT_URL?.trim();
 
-    const fromName =
-        process.env.GMAIL_FROM_NAME?.trim() || "Yakja Reminders";
+    const relaySecret =
+        process.env.GOOGLE_APPS_SCRIPT_SECRET?.trim();
 
-    if (!gmailUser) {
-        throw new Error("GMAIL_USER is not configured");
+    if (!relayUrl) {
+        throw new Error(
+            "GOOGLE_APPS_SCRIPT_URL is not configured",
+        );
     }
 
-    if (!gmailAppPassword) {
-        throw new Error("GMAIL_APP_PASSWORD is not configured");
+    if (!relaySecret) {
+        throw new Error(
+            "GOOGLE_APPS_SCRIPT_SECRET is not configured",
+        );
     }
 
-    const transporter = nodemailer.createTransport({
-        host: "smtp.gmail.com",
-        port: 465,
-        secure: true,
+    if (!idempotencyKey.trim()) {
+        throw new Error(
+            "An email idempotency key is required",
+        );
+    }
 
-        auth: {
-            user: gmailUser,
-            pass: gmailAppPassword,
-        },
-
-        // Prevent SMTP connections from waiting indefinitely.
-        connectionTimeout: 15_000,
-        greetingTimeout: 15_000,
-        socketTimeout: 15_000,
-    });
+    let parsedUrl: URL;
 
     try {
-        await transporter.sendMail({
-            from: {
-                name: fromName,
-                address: gmailUser,
+        parsedUrl = new URL(relayUrl);
+    } catch {
+        throw new Error(
+            "GOOGLE_APPS_SCRIPT_URL is not a valid URL",
+        );
+    }
+
+    if (parsedUrl.protocol !== "https:") {
+        throw new Error(
+            "The Google Apps Script relay must use HTTPS",
+        );
+    }
+
+    let response: Response;
+
+    try {
+        response = await fetch(relayUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
             },
-            to,
-            subject,
-            text,
-            html,
+            body: JSON.stringify({
+                secret: relaySecret,
+                to,
+                subject,
+                text,
+                html,
+                idempotencyKey,
+            }),
+            signal: AbortSignal.timeout(
+                GOOGLE_RELAY_REQUEST_TIMEOUT_MS,
+            ),
         });
     } catch (error: unknown) {
-        const errorCode =
-            typeof error === "object" &&
-                error !== null &&
-                "code" in error &&
-                typeof error.code === "string"
-                ? error.code
-                : undefined;
+        const message =
+            error instanceof Error
+                ? error.message
+                : "Unknown network error";
 
-        const responseCode =
-            typeof error === "object" &&
-                error !== null &&
-                "responseCode" in error &&
-                typeof error.responseCode === "number"
-                ? error.responseCode
-                : undefined;
-
-        // Log diagnostic codes, never the SMTP password.
-        console.error("Gmail SMTP delivery failed:", {
-            code: errorCode,
-            responseCode,
-        });
+        console.error(
+            "Google Apps Script relay request failed:",
+            message,
+        );
 
         throw new Error(
-            errorCode
-                ? `Gmail SMTP delivery failed (${errorCode})`
-                : "Gmail SMTP delivery failed",
+            "Unable to reach the Google Apps Script email relay",
         );
-    } finally {
-        transporter.close();
     }
+
+    let relayResult: RelayResponse;
+
+    try {
+        relayResult =
+            (await response.json()) as RelayResponse;
+    } catch {
+        console.error(
+            "Google Apps Script relay returned an invalid response:",
+            { httpStatus: response.status },
+        );
+
+        throw new Error(
+            "Google Apps Script relay returned an invalid response",
+        );
+    }
+
+    if (!response.ok || relayResult.ok !== true) {
+        const relayError =
+            typeof relayResult.error === "string"
+                ? relayResult.error
+                : "Unknown relay error";
+
+        console.error(
+            "Google Apps Script email delivery failed:",
+            {
+                httpStatus: response.status,
+                error: relayError,
+            },
+        );
+
+        throw new Error(
+            `Google Apps Script email delivery failed: ${relayError}`,
+        );
+    }
+
+    console.log(
+        relayResult.duplicate
+            ? "Email relay acknowledged a duplicate request."
+            : "Email relay accepted the reminder email.",
+    );
 }
