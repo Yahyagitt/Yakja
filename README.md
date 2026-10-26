@@ -35,7 +35,7 @@ Yakja is built as a separate React frontend and Express API, with MongoDB Atlas 
 - **Use specific content types.** The saved record keeps its actual type. Analytics intentionally groups types that don't have their own display category into **Other**; this is an analytics presentation choice, not a change to the saved type.
 - **Share content.** Create and manage share-link records for individual content or the BrainZen library.
 - **Set reminders.** Create, edit, complete, cancel, and delete reminders, optionally linking a reminder to saved content.
-- **Email reminders.** A separate worker invokes a protected backend endpoint to process due reminders and deliver email through Gmail SMTP.
+- **Email reminders.** A scheduled worker invokes a protected backend endpoint, which processes due reminders and sends email through a Google Apps Script HTTPS relay using the owning Google account's MailApp service.
 - **Protect user data.** Clerk authentication is combined with backend user resolution and ownership checks on user data operations.
 - **Guard expensive routes.** Express middleware implements request-rate limits and a bounded concurrency queue for search.
 
@@ -63,6 +63,8 @@ The frontend creates 768-dimensional embeddings with Transformers.js and the `Xe
 
 > **Important:** MongoDB Atlas Search and Vector Search index definitions are configured in Atlas, not created by this repository automatically. The backend refers to indexes named `brainzen_lexical` and `brainzen_vector_index`. Search will not work correctly until the matching indexes and filter fields are configured in your Atlas database.
 
+> **Important when testing with friends locally:** If friends clone Yakja and expect to test searches against the same shared dataset, **their backend `MONGOOSE_URI` values must point to the exact same MongoDB Atlas database (including the database name)**. They must also use a database where `brainzen_lexical` and `brainzen_vector_index` are configured. A different URI/database means different data. **This does not make private content visible across users**: content remains user-scoped, so use share links when a friend should access another user's content.
+
 ### Reminders and email processing
 
 Reminders can have a title, note, scheduled time, and optional link to saved content. The backend validates dates and ownership, tracks reminder/email lifecycle states, and supports version checks to reject stale updates.
@@ -71,10 +73,11 @@ Email processing is separated from regular API requests:
 
 1. A scheduled trigger calls the backend's internal reminder-email endpoint.
 2. The endpoint verifies the `CRON_SECRET` bearer token.
-3. The service atomically claims eligible due reminders, retrieves the user's verified email address from Clerk, and sends via Gmail SMTP.
-4. The service records delivery state and handles retry eligibility for failures.
+3. The service atomically claims eligible due reminders and retrieves the user's verified email address from Clerk.
+4. The backend calls a Google Apps Script web app over HTTPS; the script validates a separate shared secret and sends the message with `MailApp`.
+5. The service records delivery state and handles retry eligibility for failures.
 
-The one-shot trigger script is `Backend/scripts/run-reminder-email-worker.mjs`. A scheduler still needs to be configured separately for deployed use. Do not run the worker against production casually: a valid invocation can send real emails.
+The one-shot trigger script is `Backend/scripts/run-reminder-email-worker.mjs`. In production, the Railway Cron service invokes it every five minutes. Do not run the worker against production casually: a valid invocation can send real emails.
 
 ## Architecture
 
@@ -96,7 +99,8 @@ flowchart TD
     Cron --> ReminderService[Reminder email service]
     ReminderService --> Mongo
     ReminderService --> ClerkAPI[Clerk user API]
-    ReminderService --> Gmail[Gmail SMTP]
+    ReminderService --> Relay[Google Apps Script HTTPS relay]
+    Relay --> MailApp[MailApp sends from the script owner account]
 ```
 
 ### Request flow
@@ -105,9 +109,14 @@ For authenticated application routes under `/api/v1`, requests pass through Cler
 
 The internal reminder-email endpoint is mounted separately and uses the `CRON_SECRET` bearer token rather than a user session.
 
-## Planned deployment architecture
+## Deployment architecture
 
-Yakja is planned to use **Vercel for the frontend** and **Railway for the backend API and scheduled reminder worker**. MongoDB Atlas stores application data, Clerk provides authentication, and Gmail SMTP sends reminder emails. This is the target architecture; production services, URLs, environment variables, and the schedule still need to be configured and verified.
+Yakja V1 is deployed with **Vercel for the frontend**, **Railway for the backend API and scheduled reminder worker**, MongoDB Atlas for persistence, Clerk for authentication, and Google Apps Script for reminder-email delivery.
+
+- Frontend: [https://yakja.vercel.app](https://yakja.vercel.app)
+- Backend API origin: [https://yakja-production.up.railway.app](https://yakja-production.up.railway.app)
+
+The URLs above are the current V1 deployment endpoints; environment variables should still be configured separately for local development and any future deployment.
 
 ```mermaid
 flowchart TD
@@ -120,7 +129,8 @@ flowchart TD
     Internal --> ReminderService[Reminder email processor]
     ReminderService --> Mongo
     ReminderService --> ClerkAPI
-    ReminderService --> Gmail[Gmail SMTP]
+    ReminderService --> Relay[Google Apps Script HTTPS relay]
+    Relay --> MailApp[Google MailApp]
 ```
 
 The services have separate responsibilities:
@@ -128,13 +138,13 @@ The services have separate responsibilities:
 | Service | Responsibility | Key configuration |
 |---|---|---|
 | **Vercel frontend** | Serves the built React/Vite application from the `Frontend/` directory. | `VITE_API_URL` points to the public Railway backend origin; `VITE_CLERK_PUBLISHABLE_KEY` configures Clerk in the browser. The public frontend URL is used for the backend's `FRONTEND_ORIGIN` and `FRONTEND_URL` settings. |
-| **Railway backend** | Runs the Express API and connects to MongoDB Atlas. | Configure `MONGOOSE_URI`, `CLERK_SECRET_KEY`, `FRONTEND_ORIGIN`, `FRONTEND_URL`, `CRON_SECRET`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, and `GMAIL_FROM_NAME` in Railway's service variables. Railway supplies `PORT`. |
+| **Railway backend** | Runs the Express API and connects to MongoDB Atlas. | Configure `MONGOOSE_URI`, `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `FRONTEND_ORIGIN`, `FRONTEND_URL`, `CRON_SECRET`, `GOOGLE_APPS_SCRIPT_URL`, and `GOOGLE_APPS_SCRIPT_SECRET` in Railway's service variables. Railway supplies `PORT`. |
 | **Railway reminder Cron Job** | Runs one bounded worker invocation on a schedule, then exits. | Uses `npm run worker:reminders`. Set `REMINDER_WORKER_BACKEND_URL` to the public HTTPS origin of the Railway backend and set `CRON_SECRET` to the same value used by the backend. |
-| **External services** | Persist data, authenticate users, and deliver email. | MongoDB Atlas, Clerk, and Gmail SMTP must each be configured for the deployed environment. |
+| **External services** | Persist data, authenticate users, and deliver email. | MongoDB Atlas, Clerk, and the Google Apps Script web app must be configured for the deployed environment. |
 
 The reminder worker does not connect directly to MongoDB. It sends an authenticated HTTPS request to the backend's internal reminder endpoint, and the backend processes the batch. Keep the worker's `CRON_SECRET` identical to the backend's value, and never put that secret in frontend variables or commit it to the repository.
 
-The local development instructions below are separate from this production topology. No Docker configuration or completed production deployment is included in this repository at present.
+The local development instructions below are separate from this production topology. Docker is not configured in this repository.
 
 ## Tech stack
 
@@ -150,7 +160,7 @@ The local development instructions below are separate from this production topol
 | Lexical search | MongoDB Atlas Search |
 | Semantic search | MongoDB Atlas Vector Search |
 | Hybrid ranking | Reciprocal Rank Fusion (RRF) |
-| Email | Nodemailer with Gmail SMTP |
+| Email | HTTPS `fetch` to Google Apps Script; Apps Script `MailApp` sends email |
 | Code quality | ESLint |
 
 ## Repository structure
@@ -201,7 +211,7 @@ Install or prepare the following before running Yakja locally:
 - npm, which is included with Node.js.
 - A MongoDB Atlas database and connection string.
 - A Clerk application with frontend publishable and backend secret keys.
-- A Gmail account with an app password if you want to test email reminders.
+- A Google account and a deployed Google Apps Script web app if you want to test email reminders.
 - MongoDB Atlas Search and Vector Search indexes configured as described above.
 
 Docker is **not currently configured** for this project. Run the frontend and backend as separate Node.js processes.
@@ -243,7 +253,8 @@ Create `Backend/.env`:
 # Required: MongoDB Atlas connection string
 MONGOOSE_URI="your-mongodb-atlas-connection-string"
 
-# Required: Clerk backend secret key (server only)
+# Required: Clerk keys for the same Clerk application used by the frontend
+CLERK_PUBLISHABLE_KEY="your-clerk-publishable-key"
 CLERK_SECRET_KEY="your-clerk-secret-key"
 
 # Frontend origin allowed by the backend; use the exact local origin
@@ -252,15 +263,12 @@ FRONTEND_ORIGIN="http://localhost:5173"
 # Optional but recommended: frontend URL included in reminder emails
 FRONTEND_URL="http://localhost:5173"
 
-# Required for scheduled reminder-email processing
+# Required for scheduled reminder-email processing; must match the worker's value
 CRON_SECRET="replace-with-a-long-random-secret"
 
-# Required to send email reminders through Gmail SMTP
-GMAIL_USER="your-sender@gmail.com"
-GMAIL_APP_PASSWORD="your-gmail-app-password"
-
-# Optional sender display name
-GMAIL_FROM_NAME="Yakja Reminders"
+# Required for reminder emails via the Google Apps Script HTTPS relay
+GOOGLE_APPS_SCRIPT_URL="https://script.google.com/macros/s/your-deployment-id/exec"
+GOOGLE_APPS_SCRIPT_SECRET="same-secret-as-YAKJA_RELAY_SECRET-in-Apps-Script"
 
 # Optional; defaults to 300
 PORT=3000
@@ -274,8 +282,9 @@ Notes:
 - `FRONTEND_ORIGIN` should be the frontend's origin only, with no API path. The backend defaults to `http://localhost:5173` when this variable is omitted.
 - Use the same `CRON_SECRET` for the backend and the scheduled worker. Never expose it to frontend code.
 - `REMINDER_WORKER_BACKEND_URL` is used by the worker script. For local development, set it to `http://localhost:3000`. Local watch mode (`npm run worker:reminders:local`) only permits localhost and repeats approximately every five minutes; stop it with `Ctrl+C`. The one-shot command (`npm run worker:reminders`) is for a single batch, including scheduled production runs. Deployed backends must use HTTPS.
-- Gmail app passwords and Clerk secret keys are private credentials. Never add real values to Git, screenshots, public issues, or frontend environment variables.
-- If you are not testing reminder emails yet, you can configure the core API first and add the email variables before testing the worker.
+- Clerk secret keys, `MONGOOSE_URI` credentials, `CRON_SECRET`, and `GOOGLE_APPS_SCRIPT_SECRET` are private. Never add real values to Git, screenshots, public issues, or frontend environment variables.
+- To test local reminder emails, configure `GOOGLE_APPS_SCRIPT_URL` and `GOOGLE_APPS_SCRIPT_SECRET` in `Backend/.env`; the Apps Script secret property `YAKJA_RELAY_SECRET` must match the backend value.
+- Apps Script email quota is shared by the Google account that owns the script, not allocated separately to each Yakja user. Google's quotas can change; check the [Apps Script quota documentation](https://developers.google.com/apps-script/guides/services/quotas) before relying on a particular limit.
 
 ### 5. Configure the frontend environment
 
@@ -289,7 +298,9 @@ VITE_API_URL="http://localhost:3000"
 VITE_CLERK_PUBLISHABLE_KEY="your-clerk-publishable-key"
 ```
 
-Variables prefixed with `VITE_` are bundled into the client-side application. Only put values intended to be public in them. Never use a `VITE_` variable for `CLERK_SECRET_KEY`, `MONGOOSE_URI`, `GMAIL_APP_PASSWORD`, or `CRON_SECRET`.
+Variables prefixed with `VITE_` are bundled into the client-side application. Only put values intended to be public in them. Never use a `VITE_` variable for `CLERK_SECRET_KEY`, `MONGOOSE_URI`, `GOOGLE_APPS_SCRIPT_SECRET`, or `CRON_SECRET`. The frontend publishable key is intended to be public; the backend secret key is not.
+
+> **For friends testing locally:** Their `VITE_API_URL` must point to the backend they intend to use (normally `http://localhost:3000` for their own local backend). Their frontend Clerk publishable key and backend Clerk keys must belong to the same Clerk application/environment. Set `FRONTEND_ORIGIN` to the exact origin where that frontend runs (usually `http://localhost:5173`).
 
 ### 6. Start Yakja locally
 
@@ -395,8 +406,11 @@ A few design choices are important to how Yakja works:
 - **MongoDB Atlas indexes are external configuration.** The required Search and Vector Search indexes must exist in the target database.
 - **Rate-limit and concurrency state is in memory.** The current controls are process-local; they do not represent a single global limit if multiple backend instances run independently. A multi-instance deployment would need shared state or distributed coordination for strict global limits.
 - **Reminder scheduling is separate from the API.** The worker script makes one invocation; production scheduling and worker environment variables must be configured on the hosting platform.
-- **Email delivery depends on Gmail configuration and platform networking.** A successful build alone does not prove SMTP delivery works in production.
-- **Production deployment is not documented as complete here.** Configure the hosting services, environment variables, Atlas indexes, and scheduler before relying on production reminders.
+- **Email delivery depends on the Apps Script deployment and its Google account quota.** A successful build alone does not prove delivery; test the relay and an end-to-end scheduled reminder. The current relay uses the Google account that owns the script and is intended for this project's V1 scale, not unlimited production sending.
+- **Share one Atlas dataset intentionally.** Friends running separate local clones who need to test against the same saved dataset or share-link records must configure `MONGOOSE_URI` to point to the exact same Atlas database (including the same database name) and ensure their Atlas Search/Vector Search indexes exist in that database. **If each friend uses a different `MONGOOSE_URI` or database, they are searching different data, so one friend's saved items/share records will not be present in the other's local environment.** **Use a dedicated development database for shared testing—not the production database—because content creation, edits, and deletes will affect the same shared data for everyone connected to it.** **The Atlas URI contains database credentials, so share it only with trusted collaborators through a private channel; never commit a real URI to the repository.**
+- **A shared `MONGOOSE_URI` does not bypass user ownership or privacy rules.** Yakja scopes private content to the signed-in application user. For friends to access another person's content, use Yakja's share-link functionality; do not expect private library content to appear in another user's search just because both clones use the same database.
+- **Friends must configure compatible environment variables.** Use the same Clerk application keys for the environment being tested, point `VITE_API_URL` at the backend that should handle the requests, and make sure `FRONTEND_ORIGIN` matches that frontend's exact origin.
+- **Atlas indexes are per database/collection configuration.** The required `brainzen_lexical` and `brainzen_vector_index` indexes must exist in the shared target database; cloning the repository does not create them automatically.
 - **The first client-side embedding may be slower.** Transformers.js may need to initialize/download the embedding model in the browser before search is ready.
 
 ## Security checklist
@@ -404,12 +418,11 @@ A few design choices are important to how Yakja works:
 Before running or deploying Yakja:
 
 - Keep `Backend/.env` and `Frontend/.env` local; never commit them.
-- Never expose `CLERK_SECRET_KEY`, `MONGOOSE_URI`, `GMAIL_APP_PASSWORD`, or `CRON_SECRET` to frontend code.
+- Never expose `CLERK_SECRET_KEY`, database credentials in `MONGOOSE_URI`, `GOOGLE_APPS_SCRIPT_SECRET`, or `CRON_SECRET` to frontend code.
 - Configure `FRONTEND_ORIGIN` to the exact frontend origin in each environment.
 - Use HTTPS for a deployed backend and its scheduled worker.
 - Use a long, random `CRON_SECRET` and keep the value synchronized only between the backend and worker.
 - Restrict MongoDB Atlas network access to the extent supported by your hosting setup; avoid unrestricted IP access without evaluating the risk.
-- Rotate any credential that has been exposed publicly or in a screenshot.
 
 ## Contributing
 
